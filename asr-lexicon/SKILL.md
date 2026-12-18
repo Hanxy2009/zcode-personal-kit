@@ -1,6 +1,6 @@
 ---
 name: asr-homophone-lexicon
-description: 用户语音输入(ASR)同音词联想表与自动纠偏——当用户提示疑似语音转文字、出现同音错字/模型名误写/专有名词误识别（玩客云、千问4、闲时任务、GLM、omni、百炼、Tailscale 等），或需要维护/验收 ASR 纠偏词表时调用。含 UserPromptSubmit hook、AGENTS 硬规则、离线扫描器与语料证据。
+description: 用户语音输入(ASR)同音词联想表与自动纠偏——当用户提示疑似语音转文字、出现同音错字/模型名误写/专有名词误识别（<nas-device>、<local-llm>、闲时任务、GLM、omni、百炼、Tailscale 等），或需要维护/验收 ASR 纠偏词表时调用。含 UserPromptSubmit hook、AGENTS 硬规则、离线扫描器与语料证据。
 ---
 
 # ASR 同音词联想表（agent 理解层纠偏）
@@ -29,7 +29,7 @@ description: 用户语音输入(ASR)同音词联想表与自动纠偏——当�
 
 | 情况 | 动作 |
 |---|---|
-| `high` 置信专名/模型（玩客云、千问4、GLM、omni、百炼、Tailscale…） | 直接按规范词理解并执行；**不修改用户原文/文件内容**；回复中自然使用规范词即可 |
+| `high` 置信专名/模型（<nas-device>、<local-llm>、GLM、omni、百炼、Tailscale…） | 直接按规范词理解并执行；**不修改用户原文/文件内容**；回复中自然使用规范词即可 |
 | `medium` 置信（闲时任务←显示任务/限时任务、寻路←巡路、黑白←黑板…） | 结合上下文门控判断；确认语境吻合再按规范词理解；不吻合则按字面义 |
 | `low` 软归一（DeepSeek、待办、登录…） | 只做理解层归一，不当作错误纠正，不改原文 |
 | 歧义会改变执行、涉及不可逆/花钱/物理操作/凭据/删除 | **先用一句话向用户确认**，不猜 |
@@ -41,8 +41,8 @@ description: 用户语音输入(ASR)同音词联想表与自动纠偏——当�
 
 | 规范词 | 常见误识别 | 处理 |
 |---|---|---|
-| 玩客云 | 万客云、万科云、玩科云、玩克云、网客云 | 高置信，直接按玩客云理解 |
-| 千问4 / 千问 | 千文四、千文字、千文 | 高置信/中置信（看模型语境） |
+| <nas-device> | 万客云、<nas-variant>、<nas-variant>、<nas-variant>、<nas-variant> | 高置信，直接按<nas-device>理解 |
+| <local-llm> / <local-llm> | 千文四、千文字、千文 | 高置信/中置信（看模型语境） |
 | GLM | grm、GRl5.3、GRl | 高置信（模型/版本语境） |
 | omni（qwen3.8-omni-flash） | onmi、ommi、ommiflash | 高置信 |
 | 百炼 | 百练 | 高置信 |
@@ -57,7 +57,7 @@ description: 用户语音输入(ASR)同音词联想表与自动纠偏——当�
 | 组卷网 | （负例）出卷网 | **禁止**把组卷网改成出卷网 |
 | 研读/监视器/RustDesk/Tavily/NapCat | 研度/检视器/rust desk/tavili/那cat | 高置信或上下文门控 |
 | 一版/占用率/海防炮台/写盘/标明 | 一般/占用欲/海放炮台/洗盘/表明 | 需视频版次、硬件监控、RTS、磁盘、上传标注等上下文 |
-| 这类人物（→任务）/千万次（→千问4）/登录台（→登录态） | 需云端 ASR、本地模型、浏览器登录等上下文门控 | 避免字面义误伤 |
+| 这类人物（→任务）/千万次（→<local-llm>）/登录台（→登录态） | 需云端 ASR、本地模型、浏览器登录等上下文门控 | 避免字面义误伤 |
 
 ## 全网方案依据（摘要）
 
@@ -75,16 +75,16 @@ description: 用户语音输入(ASR)同音词联想表与自动纠偏——当�
    - 必填：`id`、`canonical`、`variants`、`pinyin`、`category`、`confidence`、`auto_apply`、`hook_hint`、`require_any`/`exclude`（防误杀）、`note`、`evidence`
    - 新增后运行 `python scripts/render_table_md.py` 重新生成 MD（源脚本在 workspace `scripts/` 时可复制；或直接用 `asr_scan.py` 验证）。
 2. 回归测试（必须）：
-   - `python ...\asr_scan.py "在设置里把千文四模型分配给本地千文字"` → 应命中千文四/千文字 → 千问4，不应重复提示“千文”；
+   - `python ...\asr_scan.py "在设置里把千文四模型分配给本地千文字"` → 应命中千文四/千文字 → <local-llm>，不应重复提示“千文”；
    - 负例：`python ...\asr_scan.py "实时显示任务进展，解码速度"` → 0 命中；
-   - hook 手测：`echo '{"prompt":"全面读取万客云的开发上下文"}' | python <home>\.zcode\hooks\asr_prompt_hint.py` → 输出含 `万客云 → 玩客云`；
+   - hook 手测：`echo '{"prompt":"全面读取万客云的开发上下文"}' | python <home>\.zcode\hooks\asr_prompt_hint.py` → 输出含 `万客云 → <nas-device>`；
    - 无命中输入必须零输出、exit 0；纯 ASCII 缩写 CRI 不得命中 `TRANSCRIPT` 内的子串。
-3. 周巡检/会话挖掘时（`session-context-mining`）把新 ASR 错词回填本表；每次更新后同步玩客云：`wkycloud publish-skill asr-homophone-lexicon --domain media-voice --with-assets`。
+3. 周巡检/会话挖掘时（`session-context-mining`）把新 ASR 错词回填本表；每次更新后同步<nas-device>：`<cloud-cli> publish-skill asr-homophone-lexicon --domain media-voice --with-assets`。
 
 ## 验收清单（P0）
 
 - [ ] hook 已登记到 `config.json` 的 `UserPromptSubmit`，`hooks.enabled=true`；手测 1 条命中 + 1 条无命中均通过；
-- [ ] 高置信样例（万客云、万科云、千文四、grm、onmi、百练、talescale）全部命中且提示正确；
+- [ ] 高置信样例（万客云、<nas-variant>、千文四、grm、onmi、百练、talescale）全部命中且提示正确；
 - [ ] 上下文门控：`实时显示任务进展` 零命中；`计费接轨` 不映射接管；`组卷网（不是出卷网）` 不误改；
 - [ ] 词表 JSON 可解析、MD 与 JSON 条目数一致；AGENTS.md 已备份并含新小节；
 - [ ] 全流程无额外模型调用，单次 hook < 200ms；异常静默 exit 0。

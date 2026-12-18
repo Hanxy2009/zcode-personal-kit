@@ -6,7 +6,7 @@
 - 教育内容开发（教材/习题集）是核心背景；练习 PPT 流程与坑封装进 skill 复用。
 - TTS：默认 Qwen3-TTS（`I:\AI\Qwen3-TTS\qwen_tts_cli.py` serena 女声；I: 盘属 GPU 推理机，WU 无 I: 盘）；edge-tts 仅草稿备用；GPT-SoVITS 仅克隆训练。
 
-## Token 纪律（2026-12-17 新增，硬性；审计见 wkycloud `wu-ops`）
+## Token 纪律（2026-12-17 新增，硬性；审计见 <cloud-cli> `wu-ops`）
 - **会话预算制**：非一句话任务开工先估本会话 token 预算（默认 ≤1.5B），超支立即落账本交接换新会话；单会话上下文 ~150k（可调 120~250k）即 compact/交接，优先 turn 边界，turn 内硬顶 200k 且距上次 ≥8 次请求；compact 后先跑构建/测试重落地，不重读历史。
 - **请求保险丝**：每 turn ≤35 次模型请求、每会话 ≤200 次，触顶写账本换会话；机械检查合并成一条 Bash，长输出落文件后 grep/tail。
 - **回灌上限**：子代理返回 ≤2k token（结论+失败项+file:line）；单次工具输出 ≤3k（头+尾），全量落盘。
@@ -48,9 +48,9 @@ ight_gate.jsonl`；`night_gate.off` 可禁用。zguard 的内存修剪/优先级
 - 夜间长批次 **08:50 前收口落账本**；后台任务消失先想定时重启再查 bug；重启后=当日最优内存窗口（基线 free ~1.8GB/commit 33%，见 memory `hardware-status`），重负载验收排 09:05–11:00。
 
 ## 共享库检索与及时上云（硬性）
-- 开工先 `wkycloud recall "<关键词>" --limit 5`（简单 --limit 3），只读 top1-2；本地编排机客户端 `<home>\bin\wkycloud`（无 I: 盘）。
-- **密码/登录连续失败 2 次即停**：先 `wkycloud recall "密码 登录 <对象>"` 再 `show <id>` 按已验证方案执行；无命中 `recall --archive` 查历史会话，仍无 `wkycloud sync` 后重试。
-- **及时上云（任务完成当次，不攒批）**：复盘/产物→`wkycloud context save --file 复盘.md` 或 `output push <文件>`（带 --project/--title/--tags/--triggers）；skill 新建/修改→`wkycloud publish-skill <名> --domain <域> --with-assets`；memory 新增/更新→`wkycloud publish-memory <md全路径> --domain <域>`（必须全路径）。失败按 skill `wky-agent-cloud` 排障重试一次，仍败明报用户。
+- 开工先 `<cloud-cli> recall "<关键词>" --limit 5`（简单 --limit 3），只读 top1-2；本地编排机客户端 `<home>\bin\<cloud-cli>`（无 I: 盘）。
+- **密码/登录连续失败 2 次即停**：先 `<cloud-cli> recall "密码 登录 <对象>"` 再 `show <id>` 按已验证方案执行；无命中 `recall --archive` 查历史会话，仍无 `<cloud-cli> sync` 后重试。
+- **及时上云（任务完成当次，不攒批）**：复盘/产物→`<cloud-cli> context save --file 复盘.md` 或 `output push <文件>`（带 --project/--title/--tags/--triggers）；skill 新建/修改→`<cloud-cli> publish-skill <名> --domain <域> --with-assets`；memory 新增/更新→`<cloud-cli> publish-memory <md全路径> --domain <域>`（必须全路径）。失败按 skill `wky-agent-cloud` 排障重试一次，仍败明报用户。
 - 口令只存 `~/.config/wky/pass|fbpass`，不写进任何记录。
 
 ## Skill 优先（2026-09-15，硬性）
@@ -69,12 +69,12 @@ ight_gate.jsonl`；`night_gate.off` 可禁用。zguard 的内存修剪/优先级
 - 验收指标 V1–V10 见 `decision-search-routing` 第三节；收尾对照 `tokenplan/tp_accept.py` 自检。
 
 ## 每任务开工扫描（硬性，1–3 分钟增量）
-先读 memory `hardware-status.md`（唯一事实源）→ 按任务关键词 `wkycloud recall` 取 top1-2 → 只实测相关 1–2 台（排除已知正常态：MSI 关机=网口 Up@10Mbps+ping 全丢；AX3000T <lan-ip> 跨网段不可达；SSO 端口 302）→ 状态有变当次更新 memory 并 `publish-memory`，坑入 skill。**不读 `~/.zcode/cli/db/db.sqlite` 原始消息**（582MB；聚合统计除外）。
+先读 memory `hardware-status.md`（唯一事实源）→ 按任务关键词 `<cloud-cli> recall` 取 top1-2 → 只实测相关 1–2 台（排除已知正常态：MSI 关机=网口 Up@10Mbps+ping 全丢；AX3000T <lan-ip> 跨网段不可达；SSO 端口 302）→ 状态有变当次更新 memory 并 `publish-memory`，坑入 skill。**不读 `~/.zcode/cli/db/db.sqlite` 原始消息**（582MB；聚合统计除外）。
 
 ## <phone>（Redmi <phone> 游戏版）操作纪律（硬性）
 - **严禁任何重启/关机**：reboot/poweroff/`svc power reboot`/adb reboot/电源键长按一律禁止；设备状态由用户掌控。
 - **红屏（bootloader/fastboot 卡死）立即停止一切自动操作**，只等用户到场按电源；不得用 fastboot/adb 绕过。
-- 只允许进程级恢复（relay 客户端/supervisor/ACCD 等守护可重启）。相关 skill：`cross-device-task-relay`、`k40-acc-charging`、`remote-wake-control`。
+- 只允许进程级恢复（relay 客户端/supervisor/ACCD 等守护可重启）。相关 skill：`cross-device-task-relay`、`<phone>-acc-charging`、`remote-wake-control`。
 
 ## 资源与桌面巡检（硬性，全周期）
 - **开工**：一次快照 CPU 总占用+Top 进程+内存+各盘剩余（Get-CimInstance/Get-Process/Get-PSDrive 合并脚本）；磁盘规划：预估产物体积放非系统盘不写 C 盘；C 盘 <20GB 或 <15% 先报告（可按 `safe-cleanup` 清理）；记录本任务将启动的进程名/PID。
@@ -127,13 +127,13 @@ ight_gate.jsonl`；`night_gate.off` 可禁用。zguard 的内存修剪/优先级
 10. 成本可见：多模型/闲时/云端任务汇报 token 用量与按最新资费折算成本/节省；优先免费池/体验套餐/本地通道，贵通道只做小 turn 咨询与终审；模型简称先查 memory `model-aliases`。
 
 ## 综合算力网络主动调用（2026-12-17，硬性；skill `zongkongtai-console`）
-- ZCode 会话遇到**可外派任务**（>30s 纯 CPU 批处理/文本批量处理/长时脚本/目标设备本地资源如 B宅网段操作/夜间限频期非开发批任务）优先经总控台派发：`python <home>\bin\zongkongtai\dispatch.py run --target any|pi|k40|msi|wu --title "标题" --script-file job.sh`（提交+轮询+回传 stdout，exit 0=成功 2=超时留队）。
-- 选型：默认 `any`（优先 Pi）；B宅侧→`k40`（在线时，只派轻任务）；MSI GPU 重活仍走 `msi_heavytask.py` 不进队列；需 WU 本地盘/GPU/凭据/交互 TUI 或 <5s 任务→本地执行。设备离线自动留队（queued），超时可再 `wait`；连续失败回退本地并注明。
+- ZCode 会话遇到**可外派任务**（>30s 纯 CPU 批处理/文本批量处理/长时脚本/目标设备本地资源如 <site-b>网段操作/夜间限频期非开发批任务）优先经总控台派发：`python <home>\bin\zongkongtai\dispatch.py run --target any|pi|<phone>|msi|wu --title "标题" --script-file job.sh`（提交+轮询+回传 stdout，exit 0=成功 2=超时留队）。
+- 选型：默认 `any`（优先 Pi）；<site-b>侧→`<phone>`（在线时，只派轻任务）；MSI GPU 重活仍走 `msi_heavytask.py` 不进队列；需 WU 本地盘/GPU/凭据/交互 TUI 或 <5s 任务→本地执行。设备离线自动留队（queued），超时可再 `wait`；连续失败回退本地并注明。
 - 红线：脚本含 `reboot/poweroff/fastboot/shutdown/wol_send` 被服务端 400 + worker 双侧拒绝；凭据/不可逆不派发。完整判据见 skill `zongkongtai-console` §综合算力网络主动调用。
 
 ## ASR 同音词理解与纠偏（2026-12-17，硬性；skill `asr-homophone-lexicon`）
 - UserPromptSubmit hook `asr_prompt_hint.py` 命中词表时注入提示，只辅助理解不改原文。
-- 高置信直接理解：玩客云←万客云/万科云等；千问4←千文四；GLM←grm；omni←onmi 等；百炼←百练；Tailscale←Telescale 等；CapsWriter←capswritter；会话←绘画（本机无绘画任务，语料命中均为会话）。
+- 高置信直接理解：<cloud-nas>←<cloud-nas>/<nas-variant>等；<local-llm>←千文四；GLM←grm；omni←onmi 等；百炼←百练；Tailscale←Telescale 等；CapsWriter←capswritter；会话←绘画（本机无绘画任务，语料命中均为会话）。
 - 中置信看语境（全表见 skill 词表）：闲时任务←显示任务/现实任务/限时任务（ZCode 语境）；寻路←巡路；接管←接轨（玩家AI）；红屏←红瓶（刷机）；科技树←科技书（RTS）；复用←服用；CLI←CRI；dev-flash←devflash；视听←试听（模型分工）；氢←请和3.8（模型分工）；连接←链接（wifi/平台/SSH）；中断←终端（开发中断）；空闲←空间（避免电脑空闲）。
 - 低置信软归一：待办←代办；登录←登陆；DeepSeek←deep seek。
 - **英文→中文音译防御**（全表见 skill）：英文术语被ASR写成读音相近中文时按原词理解（如 托肯/偷肯→token、克劳德→Claude、欧普斯→Opus、吉特哈布→GitHub、迪普西克→DeepSeek、沃克巴迪→WorkBuddy、优艾→UI、爱批→API、扣的→code、巴格→bug、瑟弗→server、派森→Python、温斗斯→Windows 等）；均带语境门控，字面义（模特/普罗大众/八哥/存储空间）不改。

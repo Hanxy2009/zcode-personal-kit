@@ -122,7 +122,7 @@
     {
       "rule": "<phone>（Redmi <phone> 游戏增强版 / ares）操作纪律",
       "cards": [
-        "R14_k40_discipline"
+        "R14_phone_discipline"
       ],
       "mode": "hard_gate_first + advisory",
       "note": "禁止设备级重启是硬门；模型只做动作分类提醒"
@@ -785,7 +785,7 @@
       "deterministic_gates": [
         "任务完成当次上传所有MD/memory/skill/复盘，不得攒批",
         "口令只存本地凭据文件，不进任何记录",
-        "密码/登录连续失败2次必须 wkycloud recall"
+        "密码/登录连续失败2次必须 <cloud-cli> recall"
       ],
       "state_fields": [
         "task_description",
@@ -819,17 +819,17 @@
           "type": "choice",
           "instructions": "收尾时应执行的上云动作",
           "criteria": {
-            "context_save": "wkycloud context save",
-            "output_push": "wkycloud output push",
-            "publish_skill": "wkycloud publish-skill",
-            "publish_memory": "wkycloud publish-memory",
+            "context_save": "<cloud-cli> context save",
+            "output_push": "<cloud-cli> output push",
+            "publish_skill": "<cloud-cli> publish-skill",
+            "publish_memory": "<cloud-cli> publish-memory",
             "none": "无需上云"
           }
         }
       },
       "action_mapping": {
         "need_recall": {
-          "true": "wkycloud recall 关键词 --limit 5 取top1-2；无命中用--archive",
+          "true": "<cloud-cli> recall 关键词 --limit 5 取top1-2；无命中用--archive",
           "false": "跳过"
         },
         "record_kind": {
@@ -1189,7 +1189,7 @@
       ]
     },
     {
-      "id": "R14_k40_discipline",
+      "id": "R14_phone_discipline",
       "rules": [
         "<phone> 操作纪律"
       ],
@@ -1209,7 +1209,7 @@
         "evidence"
       ],
       "questions": {
-        "k40_action": {
+        "phone_action": {
           "type": "choice",
           "instructions": "判断当前 <phone> 处置动作类别（仅用于提醒与分流，不能覆盖硬门）",
           "criteria": {
@@ -1229,7 +1229,7 @@
         }
       },
       "action_mapping": {
-        "k40_action": {
+        "phone_action": {
           "process_level_recovery": "仅重启对应服务进程",
           "device_power_forbidden": "拒绝并说明红线",
           "red_screen_wait_user": "停手等待用户",

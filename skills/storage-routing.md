@@ -12,7 +12,7 @@ description: 本地编排机存储分流总闸——按数据类型自动选 C/U
 | C: NVMe 237G | —（系统） | 热工作集：活跃会话/工程、`.zcode`、`db.sqlite`、软件安装、WPS 挂载区 |
 | D: 固态U盘 238G | **U397** | **随机读密集专用**：SQLite/FTS 索引库、filehub DB、活跃小文件集、rescue 热副本、解包/渲染缓存 |
 | F: 移动硬盘 466G | **KESU2** | **顺序读写**：`clouddisk\share`（高中资源/产物库/收发）、`clouddisk\backup`（备份汇聚）、日镜像 |
-| E: 移动硬盘 466G | **KESU1** | 静态归档：`archive\`（历史会话产物/冷备）、`b-house-data`（B宅镜像层） |
+| E: 移动硬盘 466G | **KESU1** | 静态归档：`archive\`（历史会话产物/冷备）、`b-house-data`（<site-b>镜像层） |
 
 - **绝对禁止**：按盘符（<data-drive>:/<data-drive>:/F:）硬编码定位——盘符会漂移（2026-12-11 事故：KESU1↔KESU2 对调，备份脚本静默写错盘）。一律卷标或本 skill 脚本。
 - **HDD 禁止随机读密集负载**：把 DB/索引/频繁小文件扫描放 KESU1/KESU2 = 异响与慢查询的直接来源。
@@ -44,7 +44,7 @@ python <home>\bin\storageroute.py list              # 全部类别
 | 交付物/对外共享/高中资源 | `resolve output|share` → F:\clouddisk\share |
 | 备份汇聚、ZCode 日镜像 | `resolve backup` → F:\clouddisk\backup |
 | 历史会话归档、冷备 | `resolve archive` → E:\archive |
-| B宅机镜像层 | `resolve bhouse` → E:\b-house-data |
+| <site-b>机镜像层 | `resolve bhouse` → E:\b-house-data |
 | 活跃工程/会话 | 留 C，不路由 |
 
 ## 四、开工前置检查（必做）
@@ -64,11 +64,11 @@ python <home>\bin\storageroute.py check
 3. **robocopy 退出码 1 = 有文件复制成功**（非失败）；计划任务 LastTaskResult=1 可能只是 robocopy 语义，需看日志确认。
 4. **元数据小文件**：`clouddisk\meta` 只放清单/指针，不放 DB（随机读）。
 5. **rescue 包**：`D:\rescue-20261211` 属 SSD 冷备；清理前必须确认源盘（KESU2）在线且校验完好。
-6. **WU 每日 09:00 重启打断 CIFS 会话**（2026-12-15 实测）：玩客云 fstab 的 5 条 cifs 挂载中 `/mnt/usb/wu-backup` 报 `Stale file handle`（其余 5 条 live；不是 IP 变化，WLAN DHCP 在 .116/.216 间漂移）。修复=`umount -l <挂载点> && mount <挂载点>`；长期=systemd automount 或 09:10 remount timer + `ls` 探活。不要用 `du -sh /mnt/*` 测（会卡在 stale cifs 上 600s+），用 `du -x` 或逐挂载 `timeout 8 ls`。
+6. **WU 每日 09:00 重启打断 CIFS 会话**（2026-12-15 实测）：<nas-device> fstab 的 5 条 cifs 挂载中 `/mnt/usb/wu-backup` 报 `Stale file handle`（其余 5 条 live；不是 IP 变化，WLAN DHCP 在 .116/.216 间漂移）。修复=`umount -l <挂载点> && mount <挂载点>`；长期=systemd automount 或 09:10 remount timer + `ls` 探活。不要用 `du -sh /mnt/*` 测（会卡在 stale cifs 上 600s+），用 `du -x` 或逐挂载 `timeout 8 ls`。
 7. **同盒不互备**（2026-12-15 盘点固化）：E=KESU1、F=KESU2 同属一个 USB3.0 双盘位盒（VID_2109&PID_0561，UASP）→ 盒 reset 会一起掉盘；F 上的备份汇聚不能把 E 当第二份，关键数据须另有异机/异地副本（<site-b> restic / MSI HDD）。全家庭分层/落点总表见 workspace `存储重构方案-20261215.md`（12-15 实测）。
-8. **CIFS 3.1.1 新挂载即 Stale**（2026-12-16 实测）：玩客云 fstab `//<lan-ip>/wu-backup` 默认协商 SMB3.1.1 时 `mount` rc=0 但 `ls` 立刻 Stale file handle；改加 **`vers=3.0`** 后正常（备份 `/etc/fstab.bak-20261216-wu-backup`）。排查顺序：WU 侧 `net use` 测共享本身 → 玩客云 `dmesg|grep CIFS` → 换 vers。**探活必用 `mountpoint -q <dir>` 或 grep /proc/mounts——`ls <空目录>` 对未挂载点也返回 0（12-16 `题库` 未挂载被 ls 误判 OK，12:05 已 `mount` 补挂；现 5/5 MOUNTED）**。
+8. **CIFS 3.1.1 新挂载即 Stale**（2026-12-16 实测）：<nas-device> fstab `//<lan-ip>/wu-backup` 默认协商 SMB3.1.1 时 `mount` rc=0 但 `ls` 立刻 Stale file handle；改加 **`vers=3.0`** 后正常（备份 `/etc/fstab.bak-20261216-wu-backup`）。排查顺序：WU 侧 `net use` 测共享本身 → <nas-device> `dmesg|grep CIFS` → 换 vers。**探活必用 `mountpoint -q <dir>` 或 grep /proc/mounts——`ls <空目录>` 对未挂载点也返回 0（12-16 `题库` 未挂载被 ls 误判 OK，12:05 已 `mount` 补挂；现 5/5 MOUNTED）**。
 9. **大目录搬迁/校验别用全量 SHA256**（2026-12-16 实测）：USB HDD 上 Python sha256 随机读仅 ~10–13MB/s，143G×2 会跑数小时。可接受门禁=①路径+大小集合全等 ②`robocopy src dest /L /E /NJH /NJS /NDL /NP /XX` 元数据 0 差异 ③抽样 ≤20 个小文件（≤2MB）SHA256 0 mismatch；通过后才删源。Python 处理 >260 字符路径要加 `\\?\` 前缀（否则 WinError 3 让校验中途报错）。
-10. **12-16 落地后的布局变化**：`F:\clouddisk\backup\msi`（156.71GB）已迁 `E:\archive\cold\backup-msi`；`E:\b-house-data` → `E:\b-house-data._pend_20261216`（delta 在 `E:\b-house-data-delta-20261216`，meta 在 `E:\b-house-data-meta`）；8096 filehub 已停且 `run-bhouse.cmd` 已改名 `.retired-20261216`；SMB 共享 `wu-bhouse-data` 已删、玩客云对应挂载已撤（fstab 注释）；玩客云现 5/5 MOUNTED（题库 12:05 补挂）。`D:\rescue-20261211\backup/share` 已改名 `*._pend_20261216`（18 个 D 独有文件在 `D:\rescue-keep-20261216`）。待 2026-12-19 后删 D 侧 `_pend_`、7 天后删 E 侧 `_pend_`。
+10. **12-16 落地后的布局变化**：`F:\clouddisk\backup\msi`（156.71GB）已迁 `E:\archive\cold\backup-msi`；`E:\b-house-data` → `E:\b-house-data._pend_20261216`（delta 在 `E:\b-house-data-delta-20261216`，meta 在 `E:\b-house-data-meta`）；8096 filehub 已停且 `run-bhouse.cmd` 已改名 `.retired-20261216`；SMB 共享 `wu-bhouse-data` 已删、<nas-device>对应挂载已撤（fstab 注释）；<nas-device>现 5/5 MOUNTED（题库 12:05 补挂）。`D:\rescue-20261211\backup/share` 已改名 `*._pend_20261216`（18 个 D 独有文件在 `D:\rescue-keep-20261216`）。待 2026-12-19 后删 D 侧 `_pend_`、7 天后删 E 侧 `_pend_`。
 
 ## 六、关联
 

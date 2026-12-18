@@ -53,7 +53,7 @@ python "$SK/scripts/ece_check.py" labels.jsonl
 - `R11_search_route`：搜索/网页/调研/代码解释器路由
 - `R12_decision_meta`：决策执行模式（确定性硬门/决策模型/轻量LLM/强模型/人）
 - `R13_task_scan`：开工扫描深度与写回判断
-- `R14_k40_discipline`：<phone> 动作类别（硬门禁止设备级重启）
+- `R14_phone_discipline`：<phone> 动作类别（硬门禁止设备级重启）
 - `R15_resource_desktop`：资源清理/桌面检查/磁盘风险
 - `R16_review_upload`：复盘深度/skill更新/上云
 - `R17_iron_applicability`：通用经验铁律 7 条 noul 自查

@@ -13,7 +13,7 @@
 | `acceptance/` | 双模型验收状态机 | `acceptance.py`（start/finish 状态机+nonce+判据 sha256 校验）+ Stop hook 防伪造 |
 | `decision-cards/` | 规则决策标准库 | 每条规则的决策点做成可调用卡：硬门先行 → 决策模型判边界 → 低置信升级强模型/人 |
 | `hooks/` | UserPromptSubmit/Stop hooks | ASR 提示注入、验收闸门、夜间调度指引 |
-| `asr-lexicon/` | ASR 同音词纠偏 | 词表 JSON + 扫描器 + hook；语音输入错词（玩客云/千问4/闲时任务等）理解层映射 |
+| `asr-lexicon/` | ASR 同音词纠偏 | 词表 JSON + 扫描器 + hook；语音输入错词（<nas-device>/<local-llm>/闲时任务等）理解层映射 |
 | `tokenopt/` | Token 成本治理 | KPI 统计脚本 + 夜批模板 + 账本模板 |
 | `nightstagger/` | 午夜错峰排程器 | `stagger.py`（排程/准入）/ `reclaim.py`（内存修剪/进程清理）/ policy.json |
 | `workbuddy-bridge/` | 免费池子代理桥 | OpenAI 兼容桥 + watchdog，接混元免费池（0 credits） |
