@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "P0 核心交付：修复线上回归并验收",
+      "importance": 5,
+      "urgency": 5,
+      "est_min": 120
+    },
+    {
+      "id": "T2",
+      "title": "P0 夜间批次：主功能开发轮",
+      "importance": 5,
+      "urgency": 4,
+      "est_min": 180,
+      "heavy": true
+    },
+    {
+      "id": "T3",
+      "title": "重要不紧急：整理文档与索引",
+      "importance": 4,
+      "urgency": 2,
+      "est_min": 90
+    },
+    {
+      "id": "T4",
+      "title": "紧急不重要：清理告警与日志",
+      "importance": 2,
+      "urgency": 5,
+      "est_min": 45
+    },
+    {
+      "id": "T5",
+      "title": "普通任务：SKILL 库同步",
+      "importance": 3,
+      "urgency": 3,
+      "est_min": 60
+    }
+  ]
+}

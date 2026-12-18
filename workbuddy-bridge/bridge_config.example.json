@@ -1,0 +1,14 @@
+{
+ "tokens": [
+  "local-workbuddy-bridge",
+  "zafiro-1-ZOaauFoAbuPeIFykmDFWvCXuxlaEfD"
+ ],
+ "eight_key_file": "<home>\\.config\\wky\\<upstream>_key.txt",
+ "eight_base": "https://<upstream>.com/v1",
+ "eight_prefix": "8s/",
+ "max_concurrent": 2,
+ "max_queue": 6,
+ "queue_wait_s": 120,
+ "cli_timeout_s": 300,
+ "heartbeat_s": 10
+}

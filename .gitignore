@@ -1,0 +1,7 @@
+.zcode/
+*.db
+*.token
+*.key
+*.log
+node_modules/
+state/

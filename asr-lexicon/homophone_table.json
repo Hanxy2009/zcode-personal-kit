@@ -1,0 +1,2517 @@
+{
+  "version": "1.6.0",
+  "updated": "2026-12-17",
+  "description": "本地编排机用户语音输入 ASR 同音词联想表（agent 理解层纠偏；不改用户原文）",
+  "source": "本机 ZCode 会话库 2026-10-29~2026-12-17 共 1164 条 session_input 真实用户提示 + 拼音近音扫描 + 混元批量筛查 + 全网 ASR 后处理方案",
+  "policy": {
+    "apply": "仅在理解层做规范词映射；不得静默改写用户原文、文件路径、命令、代码、数字、URL、凭据或引用文本。",
+    "ambiguity": "上下文不足且影响执行/不可逆/花钱/物理操作时，先用一句话向用户确认；低风险且高置信时直接按规范词理解并在回复中自然体现。",
+    "hook": "UserPromptSubmit hook 只注入提示，不阻断、不改写 prompt；无命中时零输出。"
+  },
+  "entries": [
+    {
+      "id": "wankeyun",
+      "canonical": "玩客云",
+      "variants": [
+        "万客云",
+        "万科云",
+        "玩科云",
+        "玩克云",
+        "完客云",
+        "网客云",
+        "网格云"
+      ],
+      "pinyin": "wan ke yun",
+      "category": "专名/设备",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "指用户私有云设备/平台时",
+      "note": "玩客云 = OneCloud 玩客云；语料中大量写作万科云/万客云。仅按规范词理解，不改用户原文/路径。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "万客云": 2,
+        "万科云": 14,
+        "玩科云": 1,
+        "玩克云": 1,
+        "完客云": 0,
+        "网客云": 2,
+        "网格云": 1
+      },
+      "evidence": [
+        "[7] …全面读取万客云的开发上下文，接手warfront-game，又名warfront-game，开发任务，安装…",
+        "[373] …实测这些问题，并尝试修复，最后用户视角验收。给出万客云现在的各种登录途径功能列表（是否正常的启用），并详细解释…",
+        "[36] …结合万科云内的英语资料，并全网查找有关读后续写资料，丰富云端知识库…",
+        "[254] …最终目标是将该流程落到网客云本体上，做到随时上传到玩客云…",
+        "[542] …确保其他设备访问网格云可以顺利连接到本机…"
+      ]
+    },
+    {
+      "id": "qianwen4",
+      "canonical": "千问4",
+      "variants": [
+        "千文四",
+        "千文字",
+        "千文4"
+      ],
+      "pinyin": "qian wen si",
+      "category": "专名/模型",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "本地/云端模型名",
+      "note": "ASR 把“千问四/千问4”识别为“千文四/千文字”；指本地 Qwen4 或云端千问4。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "千文四": 1,
+        "千文字": 1,
+        "千文4": 0
+      },
+      "evidence": [
+        "[914] …堆积的情况，这个时候需要建立好排队机制，并由管理千文四模型的dsflash作为类似客服的角色报告当前排队的位置…",
+        "[1079] …，哪些任物选择本地完成哪些任务，分配给msi本地千文字，哪些任物直接上云端，这种判断一般llm模型做起来不是很…"
+      ]
+    },
+    {
+      "id": "qianwen",
+      "canonical": "千问",
+      "variants": [
+        "千文"
+      ],
+      "pinyin": "qian wen",
+      "category": "专名/模型",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "模型语境",
+      "note": "单独“千文”在模型/本地/MSI 语境下多为“千问”；需上下文确认。",
+      "require_any": "(本地|模型|四|4|API|MSI|蒸馏|云端)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "千文": 0
+      },
+      "evidence": [
+        "[914] …堆积的情况，这个时候需要建立好排队机制，并由管理千文四模型的dsflash作为类似客服的角色报告当前排队的位…",
+        "[1079] …，哪些任物选择本地完成哪些任务，分配给msi本地千文字，哪些任物直接上云端，这种判断一般llm模型做起来不是…"
+      ]
+    },
+    {
+      "id": "glm",
+      "canonical": "GLM",
+      "variants": [
+        "grm",
+        "GRl5.3",
+        "GRl"
+      ],
+      "pinyin": "GLM",
+      "category": "专名/模型",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "模型名",
+      "note": "GLM 被识别成 grm/GRl；GRl 仅在后接版本号或模型语境时提示。",
+      "require_any": "(5\\.[34]|模型|体验套餐|flash|Flash|额度)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "grm": 1,
+        "GRl5.3": 1,
+        "GRl": 0
+      },
+      "evidence": [
+        "[763] …code的内置的这个界面，在截图中显示，可以使用grm 5.3进行限时任务，并且显示最近几轮的限时任务都处于失…",
+        "[210] …结合一些skill，11点的时候会有 GRl5.3体验套餐免费额度，先跑完这个试点，然后规划长程重任务，（…",
+        "[210] …结合一些skill，11点的时候会有 GRl5.3体验套餐免费额度，先跑完这个试点，然后规划长程重任…"
+      ]
+    },
+    {
+      "id": "bailian",
+      "canonical": "百炼",
+      "variants": [
+        "百练"
+      ],
+      "pinyin": "bai lian",
+      "category": "专名/平台",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "阿里云百炼平台/CLI",
+      "note": "“百练”是同音误写，统一按“百炼”理解。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "百练": 2
+      },
+      "evidence": [
+        "[143] …1，理清zcode的CRI和百练CLi的区别，确保使用Zcode的体验套餐，5.3Fla…",
+        "[685] …配置阿里云百练token plan harness权益https://…"
+      ]
+    },
+    {
+      "id": "tailscale",
+      "canonical": "Tailscale",
+      "variants": [
+        "Telescale",
+        "talescale",
+        "tale scale",
+        "tail scale"
+      ],
+      "pinyin": "Tailscale",
+      "category": "专名/软件",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "组网/远程访问工具",
+      "note": "Tailscale 常被识别为 Telescale/talescale/tale scale/tail scale。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "Telescale": 1,
+        "talescale": 6,
+        "tale scale": 1,
+        "tail scale": 2
+      },
+      "evidence": [
+        "[16] …把这台电脑加到Telescale网关中，我来授权…",
+        "[51] …社区经验，解除机型限制，能否升级到专业版？）打通talescale登录态，链接发我，我来登录，注意登录态的保持。尝试能否在…",
+        "[62] …线接入和USB采集的核心。结合经验打通Pi4b的talescale端口，做好部署前的准备…"
+      ]
+    },
+    {
+      "id": "omni",
+      "canonical": "omni（qwen3.8-omni-flash）",
+      "variants": [
+        "onmi",
+        "ommi",
+        "ommiflash",
+        "onmiflash"
+      ],
+      "pinyin": "omni",
+      "category": "专名/模型",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "模型名",
+      "note": "omni 被识别/拼成 onmi、ommi、ommiflash 等；按 omni 模型名理解。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "onmi": 1,
+        "ommi": 0,
+        "ommiflash": 1,
+        "onmiflash": 0
+      },
+      "evidence": [
+        "[657] …将是这三家（Gemini 氢 氖 qwen3.8onmi flash） 继续打磨任务…",
+        "[33] …使用qwen3.8ommiflash 继续曙的重现工作，给出改进建议…",
+        "[736] … ≥90 分钟或 free <600MB / commit 顶格时，同样只收尾不开新项。 - **模型授权（本票…"
+      ]
+    },
+    {
+      "id": "deepseek",
+      "canonical": "DeepSeek",
+      "variants": [
+        "deep seek"
+      ],
+      "pinyin": "DeepSeek",
+      "category": "英文归一",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "英文拼写归一",
+      "note": "仅做理解层归一，不改原文。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "deep seek": 10
+      },
+      "evidence": [
+        "[153] …已经配置完全，登录的目录中，还有全量同步包（内含deep seek Api key），全网查找有关方案，尝试实施…",
+        "[254] …运行（注意内存压力和内存上限设置。这里我推荐使用deep seek Harness，远程控制比较方便，整个进程也更灵活可控…",
+        "[365] …5.5协商，复用成熟的方案。完成后由你担任p1，deep seek V4.1Flash担任p2，使用触碰点击的方法，完成测…"
+      ]
+    },
+    {
+      "id": "workbuddy",
+      "canonical": "WorkBuddy",
+      "variants": [
+        "work buddy"
+      ],
+      "pinyin": "WorkBuddy",
+      "category": "英文归一",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "英文拼写归一",
+      "note": "指 WorkBuddy/混元免费池。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "work buddy": 2
+      },
+      "evidence": [
+        "[998] …全面测试当前混元子代理是否使用work buddy混元flash免费额度，zcode显示子代理使用模型是d…",
+        "[1020] …换算，重点关注同样的模型表现效果和使用额度，放在work buddy（注意资费核对，可用模型全，并且有很多免费活动，但是要注…"
+      ]
+    },
+    {
+      "id": "minimax",
+      "canonical": "MiniMax",
+      "variants": [
+        "mini max"
+      ],
+      "pinyin": "MiniMax",
+      "category": "英文归一",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "英文拼写归一",
+      "note": "指 MiniMax 模型。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "mini max": 1
+      },
+      "evidence": [
+        "[21] …你是否具有omni能力？如果有搭建一套基于mini max M3.1Flash音乐自评自改系统，如果没有给出omn…"
+      ]
+    },
+    {
+      "id": "capswriter",
+      "canonical": "CapsWriter",
+      "variants": [
+        "capswritter"
+      ],
+      "pinyin": "CapsWriter",
+      "category": "专名/工具",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "语音输入工具",
+      "note": "CapsWriter-Offline 双写 t 拼写误写。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "capswritter": 1
+      },
+      "evidence": [
+        "[185] …的文件夹内）。检查开机启动项，并整理，这一次启动capswritter隔了两分钟才启动，全面检查系统文件等损伤情况。…"
+      ]
+    },
+    {
+      "id": "msi",
+      "canonical": "MSI",
+      "variants": [
+        "ms i"
+      ],
+      "pinyin": "MSI",
+      "category": "英文归一",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "设备名",
+      "note": "MSI 微星主机；仅理解层归一。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "ms i": 1
+      },
+      "evidence": [
+        "[142] …优，先做技术调研和社区真实案例调研，为后期部署在ms i电脑上进行训练做铺垫…"
+      ]
+    },
+    {
+      "id": "cli",
+      "canonical": "CLI",
+      "variants": [
+        "CRI"
+      ],
+      "pinyin": "CLI",
+      "category": "术语/工具",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "命令行/CLI 语境",
+      "note": "语料 [143] “zcode的CRI和百练CLi的区别”应为 CLI；CRI 也可能是真实缩写，必须看上下文。",
+      "require_any": "(?i)(zcode|百炼|体验套餐|命令行|cli)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "CRI": 1
+      },
+      "evidence": [
+        "[124] …e8\\manuscript-ocr\\{TRANSCRIPT.md,需求整理与改进计划_v5.2轮.md}。 2…",
+        "[143] …1，理清zcode的CRI和百练CLi的区别，确保使用Zcode的体验套餐，5.3…",
+        "[336] …/纪律）、v5/cloud/v520/TRANSCRIPT_R19.md（手稿 OCR 16 条，含存疑标注）…"
+      ]
+    },
+    {
+      "id": "kvm",
+      "canonical": "KVM",
+      "variants": [
+        "K VM"
+      ],
+      "pinyin": "KVM",
+      "category": "英文归一",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "虚拟化技术",
+      "note": "空格拆词归一。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "K VM": 1
+      },
+      "evidence": [
+        "[93] …回退到之前那个能运行K VM，但是没法连接WIFI的版本，现在每次开机都是5秒关机死…"
+      ]
+    },
+    {
+      "id": "fastboot",
+      "canonical": "fastboot",
+      "variants": [
+        "fast Boot"
+      ],
+      "pinyin": "fastboot",
+      "category": "英文归一",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "安卓引导模式",
+      "note": "空格/大小写归一。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "fast Boot": 1
+      },
+      "evidence": [
+        "[79] …想好各种应急预案 然后再进行实际验证，现在已经到fast Boot模式，继续任务…"
+      ]
+    },
+    {
+      "id": "tech_tree",
+      "canonical": "科技树",
+      "variants": [
+        "科技书"
+      ],
+      "pinyin": "ke ji shu",
+      "category": "术语/游戏",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "RTS/游戏语境",
+      "note": "“科技书”在 RTS 语境下应为“科技树”（tech tree）；字面“科技书”不改。",
+      "require_any": "(RTS|游戏|warfront-game|超级武器|新手教程|科技树|版本开发树)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "科技书": 1
+      },
+      "evidence": [
+        "[97] …新手教程，形象直观可交互，有难度分级（对于复杂的科技书，超级武器应该有专题讲解和实战演练）。这一切做完之后，以…"
+      ]
+    },
+    {
+      "id": "red_screen",
+      "canonical": "红屏",
+      "variants": [
+        "红瓶"
+      ],
+      "pinyin": "hong ping",
+      "category": "术语/刷机",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "<phone>/刷机/bootloader 语境",
+      "note": "“红瓶”在刷机开机语境下应为“红屏”（bootloader/fastboot 红屏）；字面饮料义不改。",
+      "require_any": "(刷|开机|bootloader|fastboot|重启|卡死|死循环|<phone>|手机|系统)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "红瓶": 1
+      },
+      "evidence": [
+        "[105] …刷入后无红瓶，但开机10秒立即重启死循环，无法进入系统…"
+      ]
+    },
+    {
+      "id": "black_white",
+      "canonical": "黑白",
+      "variants": [
+        "黑板"
+      ],
+      "pinyin": "hei bai",
+      "category": "术语/排版",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "打印/排版语境",
+      "note": "“a4黑板双栏打印版”应为“A4黑白双栏打印版”。",
+      "require_any": "(?i)(打印|a4|双栏|排版|窄边距)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "黑板": 1
+      },
+      "evidence": [
+        "[130] …调取合适的skill，制作a4黑板双栏窄边距字号合适的打印版…"
+      ]
+    },
+    {
+      "id": "reuse",
+      "canonical": "复用",
+      "variants": [
+        "服用"
+      ],
+      "pinyin": "fu yong",
+      "category": "术语/动作",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "成果/方案/规则/工具语境",
+      "note": "语料 3 处“服用”均为“复用”；字面吃药义不改。",
+      "require_any": "(成果|方案|经验|代码|项目|研究|规则|工具|现有|开源)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "服用": 3
+      },
+      "evidence": [
+        "[64] …已经有类似的项目做过这一类研究了，直接服用成果继续…",
+        "[266] …议，由你来完成实施。自行优化创意工坊的功能，最好服用一些开源的工具项目，是编辑单位模型的能力提升至主流水平…",
+        "[1068] …你对API调用本地千问4的规则进行详细确立（可以服用现有规则，但是要做到足够全面有效），需要包括调用千问4的…"
+      ]
+    },
+    {
+      "id": "vocab3500",
+      "canonical": "3500词",
+      "variants": [
+        "3500次"
+      ],
+      "pinyin": "3500 ci",
+      "category": "术语/教育",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "英语词汇量语境",
+      "note": "“3500次之外的合理扩展”应为“3500词”；数字不变，仅量词纠偏。",
+      "require_any": "(英语|词汇|读后续写|作文|大纲|超纲|词)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "3500次": 1
+      },
+      "evidence": [
+        "[36] …主旨句的撰写。尽量避免使用超纲严重的词汇，可以有3500次之外的合理扩展，确保描写的生动准确性。 全面探索学习资源…"
+      ]
+    },
+    {
+      "id": "jiezhu",
+      "canonical": "借助",
+      "variants": [
+        "接助"
+      ],
+      "pinyin": "jie zhu",
+      "category": "术语/动作",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "通用",
+      "note": "“接助真题验证”应为“借助真题验证”。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "接助": 1
+      },
+      "evidence": [
+        "[10] …高中诗歌答题技法总结（这只是最简单的一步），然后接助真题验证这个答题技法是否符合答案得分点（先用少量的案例，…"
+      ]
+    },
+    {
+      "id": "vram_plan",
+      "canonical": "显存规划",
+      "variants": [
+        "现存规划"
+      ],
+      "pinyin": "xian cun gui hua",
+      "category": "术语/硬件",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "GPU/模型内存语境",
+      "note": "“做好内存规划和现存规划”应为“内存规划和显存规划”。",
+      "require_any": "(内存|显存|模型|进程|GPU|清理|占用)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "现存规划": 1
+      },
+      "evidence": [
+        "[728] …，需要立即清理正在运行的模型进程，做好内存规划和现存规划之后，再进行干净调用…"
+      ]
+    },
+    {
+      "id": "self_review",
+      "canonical": "自审查",
+      "variants": [
+        "自审察"
+      ],
+      "pinyin": "zi shen cha",
+      "category": "术语/动作",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "通用",
+      "note": "“自审察自更新”应为“自审查自更新”。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "自审察": 1
+      },
+      "evidence": [
+        "[11] …是qwen3.8omniflash的key，用于自审察自更新。工具链打通之后，接手玩客云中 曙 的复现工作…"
+      ]
+    },
+    {
+      "id": "take_over",
+      "canonical": "接管",
+      "variants": [
+        "接轨"
+      ],
+      "pinyin": "jie guan",
+      "category": "术语/游戏",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "游戏/玩家 AI 语境",
+      "note": "“接轨玩家的AI”应为“接管玩家的AI”；“计费接轨”等正常搭配不改。",
+      "require_any": "(玩家|AI|指挥|模式|游戏|采矿|指令)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "接轨": 1
+      },
+      "evidence": [
+        "[154] …自然。指挥官模式专题，指挥官模式内手势返回失灵，接轨玩家的AI存在很多bug，如果采矿车无法采矿，指挥的一些…",
+        "[823] …资源资料将本地token计费与云端token计费接轨。毕竟，云端会有输入计费缓存，命中计费和输出计费等。配置…"
+      ]
+    },
+    {
+      "id": "offpeak",
+      "canonical": "闲时任务",
+      "variants": [
+        "显示任务",
+        "现实任务",
+        "显示人物",
+        "现实人物"
+      ],
+      "pinyin": "xian shi ren wu",
+      "category": "功能/ZCode",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "ZCode 闲时/OffPeak 任务语境",
+      "note": "四词与“闲时任务”近音/同音；语料中多指 ZCode 闲时任务。ZCode/offpeak 上下文门控；正常“显示任务状态/进展”表达排除。",
+      "require_any": "(闲时|限时任务|zcode|ZCode|offpeak|算力|token|派发|预约|槽位|接力|续跑|调度)",
+      "exclude": "(实时显示任务|显示任务进展|显示任务状态|显示任务栏|显示任务列表|显示任务信息)",
+      "negative": [],
+      "corpus_counts": {
+        "显示任务": 4,
+        "现实任务": 3,
+        "显示人物": 1,
+        "现实人物": 2
+      },
+      "evidence": [
+        "[645] …，新增了游戏Ost，接续这个开发。本任务需要调用显示任务来完成，你需要做的是实测理解我的需求，实机测试找出所有问…",
+        "[674] …完成所有任务而不中途中断，可以调用查看近几次调用显示任务的上下文，发现中途中断的问题并避免。然后是技术探索（上一…",
+        "[775] …行的模型状态监视器，包括模型正在跑什么任务，实时显示任务进展，解码速度，预期完成时间，还剩多少任务，并且可以直接…"
+      ]
+    },
+    {
+      "id": "offpeak_vs_timed",
+      "canonical": "闲时任务",
+      "variants": [
+        "限时任务"
+      ],
+      "pinyin": "xian shi ren wu",
+      "category": "功能/ZCode",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "ZCode 闲时/预约机制语境",
+      "note": "用户明确说明“闲时任务=限时任务，属语音输入同音词”；若语境确是“有时限的任务”则保持原意。",
+      "require_any": "(zcode|ZCode|闲时|预约|并发|建立|失败|当天|额度|offpeak)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "限时任务": 4
+      },
+      "evidence": [
+        "[230] …，据我了解应该每两个小时可以预约一个闲时任务，那限时任务的并发有没有上限？如果没有的话，可不可以有你这会话扫描本…",
+        "[251] …计代办任务分配闲时任务继续全量开发，如果无法分配限时任务，则暂停开发。重点关注服务器pi4b连接方式优化（ipv…",
+        "[749] …整理当前开发进度，吸取上一轮限时任务调度经验，制作详细的任务清单，然后分配今天的闲时任务，让…"
+      ]
+    },
+    {
+      "id": "daiban",
+      "canonical": "待办任务",
+      "variants": [
+        "代办任务"
+      ],
+      "pinyin": "dai ban ren wu",
+      "category": "术语/流程",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "任务清单语境",
+      "note": "用户常写“代办任务/任务代办”，按“待办”理解；属习惯用字，不改原文。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "代办任务": 3
+      },
+      "evidence": [
+        "[251] …将累计代办任务分配闲时任务继续全量开发，如果无法分配限时任务，则暂停开…",
+        "[709] …其他模型，并不能起到省token的效果）然后生成代办任务列表，等我下一轮对话，再让你继续任务…",
+        "[800] …分析其中的原因。安排明天的6.40开机任务和其他代办任务…"
+      ]
+    },
+    {
+      "id": "login",
+      "canonical": "登录",
+      "variants": [
+        "登陆"
+      ],
+      "pinyin": "deng lu",
+      "category": "术语/动作",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "账号语境",
+      "note": "“登陆”为常见异体/同音写法，统一按“登录”理解；不改原文。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "登陆": 4
+      },
+      "evidence": [
+        "[116] …件远程传输方案，重点探索基于ip认证的公网远程免登陆方案（玩客云IP不对外公布，请分析开放端口带来的攻击风险…",
+        "[125] …、手机三通道访问方法（Tailscale 直连免登陆 / 跨网授权书签 / 公网分享链接）、报告与产物路径。…",
+        "[339] …尝试打通与组卷网的连接，长期复用登陆态，探索根据文字描述来搜题的功能，这样就可以逐道把我拍照…"
+      ]
+    },
+    {
+      "id": "xunlu",
+      "canonical": "寻路",
+      "variants": [
+        "巡路"
+      ],
+      "pinyin": "xun lu",
+      "category": "术语/游戏",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "RTS/游戏单位移动语境",
+      "note": "语料 3 处“巡路系统/巡路问题/巡路指令”均应为“寻路”。",
+      "require_any": "(寻路|路径|单位|游戏|移动|指令|地形|系统|bug|玩家|地图|对局|看海)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "巡路": 3
+      },
+      "evidence": [
+        "[335] …统，充分探索一切可能的方案（让每个单位独立用一个巡路指令效果不好，性能开销大，尝试多单位协同调度（小队形式）…",
+        "[645] …），注意上一轮的开发最终的目标是为了解决各单位的巡路问题，可以进行完整的看海对局记录，详细信息在分析对局文件…",
+        "[712] …面，可以拖动滑块对兵力进行修改。再次提醒你，注意巡路系统，特别关注在狭窄地形下单一单位的寻路机制，当前，在狭…"
+      ]
+    },
+    {
+      "id": "zujuan",
+      "canonical": "组卷网",
+      "variants": [],
+      "pinyin": "zu juan wang",
+      "category": "专名/网站",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": false,
+      "scope": "题库网站",
+      "note": "用户明确“是组卷网（不是出卷网）”；不要把组卷网误改为出卷网。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [
+        "出卷网"
+      ],
+      "corpus_counts": {},
+      "evidence": []
+    },
+    {
+      "id": "buzhouzhu",
+      "canonical": "不操作",
+      "variants": [
+        "不愁住"
+      ],
+      "pinyin": "bu cao zuo",
+      "category": "术语/游戏",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "玩家/游戏状态语境",
+      "note": "语料 [259] “玩家不愁住即状态不更新的时候”应为“玩家不操作即状态不更新”。",
+      "require_any": "(玩家|状态|更新|游戏|单位|bug|操作)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "不愁住": 1
+      },
+      "evidence": [
+        "[259] …玩家不愁住即状态不更新的时候，偶尔会出现攻城车采矿但不运回矿物的bug…"
+      ]
+    },
+    {
+      "id": "devflash",
+      "canonical": "dev-flash",
+      "variants": [
+        "devflash",
+        "devfalsh",
+        "dev flash"
+      ],
+      "pinyin": "dev flash",
+      "category": "专名/子代理",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "体验套餐子代理语境",
+      "note": "dev-flash 是 GLM-5.3-Flash 体验套餐子代理；不是 deepseek-flash。",
+      "require_any": "(?i)(体验套餐|子代理|开发|agent|代理|flash|glm)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "devflash": 1,
+        "devfalsh": 1,
+        "dev flash": 0
+      },
+      "evidence": [
+        "[272] …调用devflash（注意核对是体验套餐），慢慢开发…",
+        "[378] …派发devfalsh和deepseek子代理进行手机比例真实对局触屏测试…"
+      ]
+    },
+    {
+      "id": "browse",
+      "canonical": "浏览",
+      "variants": [
+        "浏览览"
+      ],
+      "pinyin": "liu lan",
+      "category": "术语/动作",
+      "confidence": "low",
+      "auto_apply": true,
+      "hook_hint": false,
+      "scope": "通用",
+      "note": "语音重复字，按“浏览”理解。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "浏览览": 1
+      },
+      "evidence": [
+        "[174] …浏览览…"
+      ]
+    },
+    {
+      "id": "tavily",
+      "canonical": "Tavily",
+      "variants": [
+        "tavili",
+        "tavilly"
+      ],
+      "pinyin": "Tavily",
+      "category": "专名/平台",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "搜索 API 语境",
+      "note": "Tavily 搜索 API 被写成 tavili；与博查并列。",
+      "require_any": "(?i)(博查|搜索|api|tavily|海外|research)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "tavili": 1,
+        "tavilly": 0
+      },
+      "evidence": [
+        "[460] 昨天配置了博查和tavili，继续"
+      ]
+    },
+    {
+      "id": "napcat",
+      "canonical": "NapCat",
+      "variants": [
+        "那cat",
+        "nap cat"
+      ],
+      "pinyin": "NapCat",
+      "category": "专名/工具",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "QQ/NapCat 机器人语境",
+      "note": "NapCat（QQ 机器人框架）被识别成“那cat”。",
+      "require_any": "(?i)(qq|napcat|二维码|机器人|命令行|群)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "那cat": 1,
+        "nap cat": 0
+      },
+      "evidence": [
+        "[495] 你把那cat的命令行窗口直接拿出来，让我扫那上的二维码…"
+      ]
+    },
+    {
+      "id": "yiban",
+      "canonical": "一版",
+      "variants": [
+        "一般"
+      ],
+      "pinyin": "yi ban",
+      "category": "术语/版本",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "视频/方案版本语境",
+      "note": "“再给一般视频20秒”应为“再给一版视频20秒”；一般/一版同音，需版本/视频上下文。",
+      "require_any": "(再给一般|给一般|一般视频|一般横屏|一般竖屏|一般方案|一般稿)",
+      "exclude": "(一般情况|一般来说|一般经验|一般性|一般不开机|一般llm|一般模型)",
+      "negative": [],
+      "corpus_counts": {
+        "一般": 1
+      },
+      "evidence": [
+        "[532] 再给一般视频20秒，横屏竖屏各一份…"
+      ]
+    },
+    {
+      "id": "xiaozuowen",
+      "canonical": "小作文",
+      "variants": [
+        "小作业"
+      ],
+      "pinyin": "xiao zuo wen",
+      "category": "术语/教育",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "作文/语料分类语境",
+      "note": "与“大作文”并列的分类条目，疑似“小作文”；也可能真是小作业，不自动改。",
+      "require_any": "(大作文|写作|语料|作文)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "小作业": 1
+      },
+      "evidence": [
+        "[496] 重点关注 大作文 小作业 写作 语料积累 等内容…"
+      ]
+    },
+    {
+      "id": "liantong",
+      "canonical": "连通性",
+      "variants": [
+        "联通性"
+      ],
+      "pinyin": "lian tong xing",
+      "category": "术语/网络",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "网络测试语境",
+      "note": "技术术语通常写“连通性”，“联通性”按连通性理解（也常被运营商名干扰）。",
+      "require_any": "(网络|连接|测试|延迟|速率|互通)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "联通性": 1
+      },
+      "evidence": [
+        "[510] 联通性…"
+      ]
+    },
+    {
+      "id": "biaoming",
+      "canonical": "标明",
+      "variants": [
+        "表明"
+      ],
+      "pinyin": "biao ming",
+      "category": "术语/动作",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "标注/上传来源语境",
+      "note": "“表明上传设备”应为“标明上传设备”（标注来源）；“表明态度”等正常搭配不改。",
+      "require_any": "(上传|设备|来源|标注|标识|注明)",
+      "exclude": "(表明态度|表明立场|这表明|足以表明)",
+      "negative": [],
+      "corpus_counts": {
+        "表明": 1
+      },
+      "evidence": [
+        "[597] …打完对局自动上云，表明上传设备，方便我收到用户反馈定位问题…"
+      ]
+    },
+    {
+      "id": "zhidao_until",
+      "canonical": "直到",
+      "variants": [
+        "知道"
+      ],
+      "pinyin": "zhi dao",
+      "category": "术语/连词",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "持续运行/等待到完成语境",
+      "note": "“持续运行知道全部任务完成”应为“直到全部任务完成”；“知道”作动词时不改。",
+      "require_any": "(持续运行知道|运行知道|知道全部任务|知道所有任务|知道全部完成|知道全部结束|持续运行直到)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "知道": 1
+      },
+      "evidence": [
+        "[617] 探索闲时任务不掉队，持续运行知道全部任务完成的解决方案…"
+      ]
+    },
+    {
+      "id": "huihua",
+      "canonical": "会话",
+      "variants": [
+        "回话"
+      ],
+      "pinyin": "hui hua",
+      "category": "术语/系统",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "ZCode 会话/套餐语境",
+      "note": "“跳回回话其他套餐”疑为“跳回会话/其他套餐”；口语“回话”正常义不改。",
+      "require_any": "(跳回|会话|套餐|闲时任务|zcode)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "回话": 1
+      },
+      "evidence": [
+        "[608] …闲时任务只工作不到几分钟就自动跳回回话其他套餐…"
+      ]
+    },
+    {
+      "id": "neirong",
+      "canonical": "内容",
+      "variants": [
+        "迄容"
+      ],
+      "pinyin": "nei rong",
+      "category": "术语/通用",
+      "confidence": "low",
+      "auto_apply": true,
+      "hook_hint": false,
+      "scope": "OCR/文本语料语境",
+      "note": "“迄容多是整活类”应为“内容多是整活类”。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "迄容": 1
+      },
+      "evidence": [
+        "[602] …迄容多是整活类（逻辑并非很清晰，谐音梗居多）…"
+      ]
+    },
+    {
+      "id": "xiayilun",
+      "canonical": "下一轮",
+      "variants": [
+        "下一顿"
+      ],
+      "pinyin": "xia yi lun",
+      "category": "术语/流程",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "轮次/任务安排语境",
+      "note": "“下一顿再做”应为“下一轮再做”（与“本轮”对应）。",
+      "require_any": "(本轮|轮次|下一轮|再做|任务)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "下一顿": 1
+      },
+      "evidence": [
+        "[661] …P3附加任务下一顿再做本轮做好技术调研和方案即可"
+      ]
+    },
+    {
+      "id": "deepseek_flash",
+      "canonical": "deepseek-flash",
+      "variants": [
+        "deepseekflash",
+        "deep seekflash",
+        "deep seek flash",
+        "deep thick flash"
+      ],
+      "pinyin": "deepseek-flash",
+      "category": "英文归一",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "模型名归一",
+      "note": "DSF/DeepSeek Flash 的连写或空格写法，统一按 deepseek-flash 理解。",
+      "require_any": "(?i)(模型|子代理|deepseek|dsf|flash)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "deepseekflash": 4,
+        "deep seekflash": 2,
+        "deep seek flash": 1,
+        "deep thick flash": 1
+      },
+      "evidence": [
+        "[602] …调用多个OCR平台和deepseekflash核验…",
+        "[645] …可以分配deep seekflash一些任务…"
+      ]
+    },
+    {
+      "id": "gemini_neon",
+      "canonical": "gemini-4-neon",
+      "variants": [
+        "gemini4 neon",
+        "gemini 4 neon"
+      ],
+      "pinyin": "gemini-4-neon",
+      "category": "英文归一",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "模型名归一",
+      "note": "gemini-4-neon 的空格写法归一。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "gemini4 neon": 1,
+        "gemini 4 neon": 0
+      },
+      "evidence": [
+        "[614] gemini4 neon…"
+      ]
+    },
+    {
+      "id": "yandu",
+      "canonical": "研读",
+      "variants": [
+        "研度"
+      ],
+      "pinyin": "yan du",
+      "category": "术语/动作",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "精读/PPT/文件语境",
+      "note": "“深度研度整个PPT结构”应为“深度研读”。",
+      "require_any": "(深度|精读|研读|PPT|ppt|结构|文件|资料)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "研度": 1
+      },
+      "evidence": [
+        "[669] …深度研度整个PPT结构…"
+      ]
+    },
+    {
+      "id": "meiyiju",
+      "canonical": "每一局",
+      "variants": [
+        "每一句"
+      ],
+      "pinyin": "mei yi ju",
+      "category": "术语/游戏",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "对局/游戏分析语境",
+      "note": "“给过每一句的特点和关键信息”在对局分析语境应为“每一局”。",
+      "require_any": "(对局|评分|分析|特点|关键信息|看海|战局)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "每一句": 1
+      },
+      "evidence": [
+        "[670] …制定合适的标准进行分析和评分，给过每一句的特点和关键信息…"
+      ]
+    },
+    {
+      "id": "fenxi_shanxi",
+      "canonical": "分析",
+      "variants": [
+        "山西"
+      ],
+      "pinyin": "fen xi",
+      "category": "术语/动作",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "可行性/必要性语境",
+      "note": "“山西本地借款可行性”应为“分析本地接管可行性”；地名山西不能默认改，仅在该搭配提示。",
+      "require_any": "(可行性|必要性|分析本地|方案)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "山西": 1
+      },
+      "evidence": [
+        "[684] …山西本地借款可行性和必要性…"
+      ]
+    },
+    {
+      "id": "jiekouan",
+      "canonical": "接管",
+      "variants": [
+        "借款"
+      ],
+      "pinyin": "jie guan",
+      "category": "术语/动作",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "本地/项目接管语境",
+      "note": "“山西本地借款可行性和必要性”应为“分析本地接管可行性和必要性”；字面借款不改。",
+      "require_any": "(本地|接管|方案|可行性|项目|必要性)",
+      "exclude": "(借钱|借款合同|贷款)",
+      "negative": [],
+      "corpus_counts": {
+        "借款": 1
+      },
+      "evidence": [
+        "[684] …选择某些项目给出本地接管方案…"
+      ]
+    },
+    {
+      "id": "huihua_paint",
+      "canonical": "会话",
+      "variants": [
+        "绘画"
+      ],
+      "pinyin": "hui hua",
+      "category": "术语/系统",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "所有语境（用户确认本机没有绘画任务）",
+      "note": "用户 2026-12-17 确认：本机根本没有涉及绘画的任务；语料 5 处旧提示 + 本轮提示 1 处“绘画”全是“会话”同音误识别（绘画上下文=会话上下文、绘画结束=会话结束、原有绘画=原有会话等）。无需上下文门控。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "绘画": 6
+      },
+      "evidence": [
+        "[686] …需要先搜索本机曾经跑过的绘画上下文…",
+        "[692] …之前有很多绘画做过配置…",
+        "[914] …重点负责每日功率监测绘画总结问题修复…",
+        "[1106] …这个是我在上一轮绘画结束时同步上云的…",
+        "[1137] …在原有绘画的基础上，并行探索另外两条技术路径…",
+        "[1163] 这里给出一些上一轮没做充分的地方：绘画改成会话（根本没有涉及到绘画的任务）…"
+      ]
+    },
+    {
+      "id": "xuanzhong",
+      "canonical": "选中",
+      "variants": [
+        "人中"
+      ],
+      "pinyin": "xuan zhong",
+      "category": "术语/游戏",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "单位选择/游戏语境",
+      "note": "“人中的单位会犹豫一会儿”应为“选中的单位”。",
+      "require_any": "(单位|点击|选中|游戏|作战|目的地)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "人中": 1
+      },
+      "evidence": [
+        "[687] …点击目的地之后，人中的单位会犹豫一会儿…"
+      ]
+    },
+    {
+      "id": "benji",
+      "canonical": "本机",
+      "variants": [
+        "本季",
+        "本级"
+      ],
+      "pinyin": "ben ji",
+      "category": "术语/设备",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "设备/部署语境",
+      "note": "“打造本季最佳效果/本级…”在设备部署语境应为“本机”。",
+      "require_any": "(部署|设备|模型|显存|内存|最佳效果|本地|配置|情况|具体)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "本季": 2,
+        "本级": 2
+      },
+      "evidence": [
+        "[728] …持续优化打造本季最佳效果…",
+        "[748] …本级本地部署…"
+      ]
+    },
+    {
+      "id": "qianwen4_w",
+      "canonical": "千问4",
+      "variants": [
+        "千万次"
+      ],
+      "pinyin": "qian wen si",
+      "category": "专名/模型",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "本地模型语境",
+      "note": "“另一个任务正在使用本地千万次模型”应为“本地千问4模型”；注意“千万次”本身是常用量词短语，必须带模型门控。",
+      "require_any": "(本地|模型|qwen|Qwen|MSI|任务|部署|切换)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "千万次": 1
+      },
+      "evidence": [
+        "[755] 另一个任务正在使用本地千万次模型，先不要擅自派任务…"
+      ]
+    },
+    {
+      "id": "zhanyonglv",
+      "canonical": "占用率",
+      "variants": [
+        "占用欲"
+      ],
+      "pinyin": "zhan yong lv",
+      "category": "术语/硬件",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "GPU/CPU/内存监控语境",
+      "note": "“占用欲稳定在98%左右”应为“占用率”。",
+      "require_any": "(GPU|gpu|CPU|cpu|内存|显存|功率|温度|98%|百分比|稳定在)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "占用欲": 1
+      },
+      "evidence": [
+        "[755] …占用欲稳定在98%左右…"
+      ]
+    },
+    {
+      "id": "xiepan",
+      "canonical": "写盘",
+      "variants": [
+        "洗盘"
+      ],
+      "pinyin": "xie pan",
+      "category": "术语/硬件",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "虚拟内存/磁盘读写语境",
+      "note": "“虚拟内存持续反复洗盘”应为“反复写盘”；字面洗盘不改。",
+      "require_any": "(虚拟内存|硬盘|SSD|磁盘|读写|写盘|内存|寿命)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "洗盘": 1
+      },
+      "evidence": [
+        "[762] …注意评估虚拟内存持续反复洗盘，对于硬盘寿命的影响…"
+      ]
+    },
+    {
+      "id": "haifang",
+      "canonical": "海防炮台",
+      "variants": [
+        "海放炮台"
+      ],
+      "pinyin": "hai fang pao tai",
+      "category": "术语/游戏",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "warfront-game/RTS 建筑语境",
+      "note": "“海放炮台经过全面测试后可以放到联机建筑表”应为“海防炮台”。",
+      "require_any": "(联机|建筑|warfront-game|RTS|游戏|地图|怀旧|防御)",
+      "exclude": "(海防炮台|海防)",
+      "negative": [],
+      "corpus_counts": {
+        "海放炮台": 1
+      },
+      "evidence": [
+        "[763] 怀旧服务器可以清掉，海放炮台经过全面测试后可以放到联机建筑表…"
+      ]
+    },
+    {
+      "id": "rustdesk",
+      "canonical": "RustDesk",
+      "variants": [
+        "rust desk"
+      ],
+      "pinyin": "RustDesk",
+      "category": "专名/软件",
+      "confidence": "high",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "远程桌面软件语境",
+      "note": "RustDesk 开源远程桌面被拆成 rust desk。",
+      "require_any": "(?i)(桌面|远程|接管|连接|监控|配置)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "rust desk": 3
+      },
+      "evidence": [
+        "[786] 将msi电脑上的rust desk配置后并建立稳定可靠的桌面操作接管…"
+      ]
+    },
+    {
+      "id": "denglutai",
+      "canonical": "登录态",
+      "variants": [
+        "登录台"
+      ],
+      "pinyin": "deng lu tai",
+      "category": "术语/账号",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "浏览器/登录语境",
+      "note": "“复用登录台”应为“复用登录态”。",
+      "require_any": "(浏览器|复用|edge|Edge|保存|状态|登录态|git HUB|已登录)",
+      "exclude": "(登录页面|登录台页面)",
+      "negative": [],
+      "corpus_counts": {
+        "登录台": 1
+      },
+      "evidence": [
+        "[769] 我已经在edge浏览器中登录了git HUB，复用登录台并推进接下来的操作…"
+      ]
+    },
+    {
+      "id": "github",
+      "canonical": "GitHub",
+      "variants": [
+        "git HUB",
+        "git hub"
+      ],
+      "pinyin": "GitHub",
+      "category": "英文归一",
+      "confidence": "low",
+      "auto_apply": false,
+      "hook_hint": false,
+      "scope": "英文拼写归一",
+      "note": "GitHub 的空格/大小写写法归一。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "git HUB": 1,
+        "git hub": 0
+      },
+      "evidence": [
+        "[769] 登录了git HUB…"
+      ]
+    },
+    {
+      "id": "zhege",
+      "canonical": "这个",
+      "variants": [
+        "这各"
+      ],
+      "pinyin": "zhe ge",
+      "category": "术语/通用",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "通用口误",
+      "note": "“这各”非词，按“这个”理解。",
+      "require_any": "",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "这各": 1
+      },
+      "evidence": [
+        "[747] 这各模型…"
+      ]
+    },
+    {
+      "id": "jianshiqi",
+      "canonical": "监视器",
+      "variants": [
+        "检视器"
+      ],
+      "pinyin": "jian shi qi",
+      "category": "术语/工具",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "悬浮窗/监控工具语境",
+      "note": "“检视器”在监控悬浮窗语境应为“监视器”。",
+      "require_any": "(悬浮窗|监控|界面|工具|显示|窗口|状态)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "检视器": 1
+      },
+      "evidence": [
+        "[851] …以后由你来接手检视器的设计任务，原任务进度在另一个对话里，现在需要结合氢的建议打磨监视器…"
+      ]
+    },
+    {
+      "id": "youyu",
+      "canonical": "由于",
+      "variants": [
+        "注于"
+      ],
+      "pinyin": "you yu",
+      "category": "术语/连词",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "原因/导致语境",
+      "note": "“注于内存占用过大导致降速”应为“由于内存占用过大”。",
+      "require_any": "(内存|占用|导致|降速|问题|原因|过大|因为)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "注于": 1
+      },
+      "evidence": [
+        "[858] …（注于内存占用过大，导致部分换行ssd，解码速度下降，功率降低）…"
+      ]
+    },
+    {
+      "id": "opus55",
+      "canonical": "Opus 5.5",
+      "variants": [
+        "ops 5 .5",
+        "ops5.5",
+        "ops 5.5"
+      ],
+      "pinyin": "Opus 5.5",
+      "category": "专名/模型",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "模型咨询语境",
+      "note": "并列模型名中的 ops/ops 5 .5 应为 Opus 5.5。",
+      "require_any": "(?i)(模型|咨询|评审|协商|opus|设计|验收)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "ops 5 .5": 1,
+        "ops5.5": 0,
+        "ops 5.5": 0
+      },
+      "evidence": [
+        "[860] …详细来讲是咨询minimaxm4 ops 5 .5 glm 5.4任务方案和创意性规划等…"
+      ]
+    },
+    {
+      "id": "bzhai",
+      "canonical": "<site-b>",
+      "variants": [
+        "避宅"
+      ],
+      "pinyin": "B zhai",
+      "category": "专名/地点",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "AB 两宅/局域网语境",
+      "note": "“避宅局域网”应为“B宅局域网”（用户有 A宅/<site-b> 两处设备）。",
+      "require_any": "(局域网|宽带|电脑|网络|AB两宅|A宅|<site-b>|传输|路由)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "避宅": 1
+      },
+      "evidence": [
+        "[905] …避宅局域网…同段末尾明确提到AB两宅传输数据…"
+      ]
+    },
+    {
+      "id": "renwu_task",
+      "canonical": "任务",
+      "variants": [
+        "这类人物",
+        "这些人物",
+        "此类人物"
+      ],
+      "pinyin": "ren wu",
+      "category": "术语/通用",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "高算力/ASR/任务语境",
+      "note": "“这类人物全部使用云端asr代替”应为“这类任务全部使用云端ASR代替”；字面人物不改。",
+      "require_any": "(?i)(云端|asr|本机|高算力|运行|代替|这类|处理|批量)",
+      "exclude": "(人物形象|人物设定|人物关系|小说人物|游戏人物)",
+      "negative": [],
+      "corpus_counts": {
+        "这类人物": 1,
+        "这些人物": 0,
+        "此类人物": 0
+      },
+      "evidence": [
+        "[1078] …这类人物全部使用云端asr代替…"
+      ]
+    },
+    {
+      "id": "shiting",
+      "canonical": "视听",
+      "variants": [
+        "试听"
+      ],
+      "pinyin": "shi ting",
+      "category": "术语/能力",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "多模态模型分工/验证语境",
+      "note": "语料 [688] “试听验证交给请和3.8”按模型分工应为“视听验证交给氢和3.8”；字面试听（听音乐）不改。",
+      "require_any": "(验证|交给|模型|3\\.8|双评|音频|视频|氢|5\\.5|5\\.4)",
+      "exclude": "(试听音乐|试听一下|试听歌曲|试听音频)",
+      "negative": [],
+      "corpus_counts": {
+        "试听": 1
+      },
+      "evidence": [
+        "[688] …试听验证交给请和3.8 实操类任务交给你…"
+      ]
+    },
+    {
+      "id": "qing_hydrogen",
+      "canonical": "氢",
+      "variants": [
+        "请和3.8"
+      ],
+      "pinyin": "qing",
+      "category": "专名/模型",
+      "confidence": "medium",
+      "auto_apply": true,
+      "hook_hint": true,
+      "scope": "模型分工语境",
+      "note": "语料 [688] “试听验证交给请和3.8”中的“请和3.8”应为“氢和3.8”（gemini 氢 + qwen3.8）；“请”普通动词义绝不改。",
+      "require_any": "(交给|验证|模型|3\\.8|试听|视听|双评|分工)",
+      "exclude": "(请和我说|请和我|请和用户)",
+      "negative": [],
+      "corpus_counts": {
+        "请和3.8": 1
+      },
+      "evidence": [
+        "[688] …试听验证交给请和3.8…"
+      ]
+    },
+    {
+      "id": "lianjie",
+      "canonical": "连接",
+      "variants": [
+        "链接"
+      ],
+      "pinyin": "lian jie",
+      "category": "术语/动作",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "连接 wifi/平台/设备/SSH 语境",
+      "note": "“尝试链接/链接wifi/打通SSH链接权限”应为“连接”；“分享链接/下载链接/接入平台链接”等名词义不改。",
+      "require_any": "(尝试链接|链接\\s*(?:wifi|WiFi|WIFI|网络|平台|设备|服务器|SSH|ssh|端口|成功|失败|状态)|打通.*链接|无法链接|链接权限|链接不上|链接不了)",
+      "exclude": "(https?://|分享链接|下载链接|访问链接|平台链接|产品链接|链接地址|链接如下|链接发我|接入平台链接)",
+      "negative": [],
+      "corpus_counts": {
+        "链接": 4
+      },
+      "evidence": [
+        "[1] 局域网内有一个玩客云的平台，尝试链接，获取并安装其中的记忆和skill，以实现同步的目的",
+        "[4] …运行这些命令，打通SsH链接权限…",
+        "[20] 运行图中命令，打通ssh链接",
+        "[77] k40g项目接手，已连接usb调试，修复无法链接wifi的问题"
+      ]
+    },
+    {
+      "id": "zhongduan",
+      "canonical": "中断",
+      "variants": [
+        "终端"
+      ],
+      "pinyin": "zhong duan",
+      "category": "术语/状态",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "开发/任务/运行被阻断语境",
+      "note": "“检查一下昨天，开发终端是否是因为余额不足”应为“开发中断”；“终端窗口/命令行终端”不改。",
+      "require_any": "(开发终端|任务终端|服务终端|运行终端|终端是否因为|终端.*余额)",
+      "exclude": "(终端窗口|命令行|终端里|打开终端|终端中|终端命令)",
+      "negative": [],
+      "corpus_counts": {
+        "终端": 1
+      },
+      "evidence": [
+        "[138] …检查一下昨天，开发终端是否是因为余额不足（其实体验套餐cli和gui是共同用的）…"
+      ]
+    },
+    {
+      "id": "kongxian",
+      "canonical": "空闲",
+      "variants": [
+        "空间"
+      ],
+      "pinyin": "kong xian",
+      "category": "术语/状态",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "电脑/机器/队列闲置语境",
+      "note": "“避免电脑空间”应为“避免电脑空闲”；“空间布局/存储空间”等名词义不改。",
+      "require_any": "(避免.*空间|电脑空间|机器空间|防止.*空间|队列空间|msi空间)",
+      "exclude": "(存储空间|空间布局|磁盘空间|内存空间|空间哈希|空间不足|设计空间|留白空间)",
+      "negative": [],
+      "corpus_counts": {
+        "空间": 1
+      },
+      "evidence": [
+        "[1144] …继续分配100个任务，避免电脑空间。"
+      ]
+    },
+    {
+      "id": "en_token",
+      "canonical": "token（词元/令牌）",
+      "variants": [
+        "托肯",
+        "拓肯",
+        "偷肯",
+        "头肯",
+        "脱肯",
+        "托垦"
+      ],
+      "pinyin": "token",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "模型/API/计费/上下文语境",
+      "note": "英文 token 被音译成托肯/偷肯等时按 token 理解；尚未在本机语料命中，先做防御。",
+      "require_any": "(?i)(模型|api|上下文|计费|输入|输出|额度|消耗|上限|词元|令牌|token|费用)",
+      "exclude": "(偷看|偷窥)",
+      "negative": [],
+      "corpus_counts": {
+        "托肯": 0,
+        "拓肯": 0,
+        "偷肯": 0,
+        "头肯": 0,
+        "脱肯": 0,
+        "托垦": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_model",
+      "canonical": "模型（model）",
+      "variants": [
+        "模特",
+        "摩的",
+        "莫得"
+      ],
+      "pinyin": "model",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "本地/推理/部署模型语境",
+      "note": "英文 model 被音译成“模特”等时按“模型”理解；服装模特等字面义不改。",
+      "require_any": "(本地|大模型|模型|加载|推理|部署|切换|训练|加载|显存|量化|ai|AI)",
+      "exclude": "(服装模特|时装|模特表演|模特队)",
+      "negative": [],
+      "corpus_counts": {
+        "模特": 0,
+        "摩的": 0,
+        "莫得": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_prompt",
+      "canonical": "prompt（提示词）",
+      "variants": [
+        "普朗特",
+        "普朗普特",
+        "普隆普特",
+        "普罗姆普特",
+        "破门"
+      ],
+      "pinyin": "prompt",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "提示词/模型/模板语境",
+      "note": "英文 prompt 被音译时按“提示词”理解；“破门”字面义不改。",
+      "require_any": "(提示词|模型|输入|推理|模板|优化|agent|Agent|工作流|系统提示)",
+      "exclude": "(破门而入|破门|普朗特先生)",
+      "negative": [],
+      "corpus_counts": {
+        "普朗特": 0,
+        "普朗普特": 0,
+        "普隆普特": 0,
+        "普罗姆普特": 0,
+        "破门": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_agent",
+      "canonical": "agent（智能体/子代理）",
+      "variants": [
+        "艾真特",
+        "爱珍特",
+        "埃真特",
+        "艾金特",
+        "爱真特"
+      ],
+      "pinyin": "agent",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "子代理/模型/任务编排语境",
+      "note": "英文 agent 被音译时按 agent/子代理理解。",
+      "require_any": "(子代理|模型|调用|任务|智能体|配置|派发|agent|Agent)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "艾真特": 0,
+        "爱珍特": 0,
+        "埃真特": 0,
+        "艾金特": 0,
+        "爱真特": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_skill",
+      "canonical": "skill（技能）",
+      "variants": [
+        "斯吉尔",
+        "思基尔",
+        "斯基尔",
+        "斯鸡尔"
+      ],
+      "pinyin": "skill",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "skill 调用/创建语境",
+      "note": "英文 skill 被音译时按 skill 理解。",
+      "require_any": "(?i)(skill|技能|调用|创建|安装|流程|agent|模板|工作流)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "斯吉尔": 0,
+        "思基尔": 0,
+        "斯基尔": 0,
+        "斯鸡尔": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_claude",
+      "canonical": "Claude",
+      "variants": [
+        "克劳德",
+        "克劳得",
+        "克老德",
+        "科劳德"
+      ],
+      "pinyin": "Claude",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "模型/咨询/评审语境",
+      "note": "英文 Claude 被音译时按 Claude 模型理解。",
+      "require_any": "(?i)(模型|AI|opus|咨询|评审|写|对话|调用|claude)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "克劳德": 0,
+        "克劳得": 0,
+        "克老德": 0,
+        "科劳德": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_opus",
+      "canonical": "Opus（opus-5.5）",
+      "variants": [
+        "欧普斯",
+        "奥普斯",
+        "欧珀斯",
+        "欧帕斯",
+        "欧普"
+      ],
+      "pinyin": "Opus",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "模型/评审/设计语境",
+      "note": "英文 Opus 被音译时按 Opus 模型理解。",
+      "require_any": "(?i)(模型|5\\.5|咨询|评审|设计|调用|opus)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "欧普斯": 0,
+        "奥普斯": 0,
+        "欧珀斯": 0,
+        "欧帕斯": 0,
+        "欧普": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_gemini",
+      "canonical": "Gemini",
+      "variants": [
+        "吉米尼",
+        "杰米尼",
+        "吉米妮",
+        "杰米妮"
+      ],
+      "pinyin": "Gemini",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "多模态/氢氖/评审语境",
+      "note": "英文 Gemini 被音译时按 Gemini（氢/氖）理解。",
+      "require_any": "(?i)(模型|氢|氖|视频|音频|设计|评审|调用|gemini)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "吉米尼": 0,
+        "杰米尼": 0,
+        "吉米妮": 0,
+        "杰米妮": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_github",
+      "canonical": "GitHub",
+      "variants": [
+        "吉特哈布",
+        "吉特哈勃",
+        "给特哈布",
+        "吉特哈伯"
+      ],
+      "pinyin": "GitHub",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "开源/仓库/代码语境",
+      "note": "英文 GitHub 被音译时按 GitHub 理解。",
+      "require_any": "(?i)(仓库|开源|代码|登录|项目|github|提交|拉取|克隆)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "吉特哈布": 0,
+        "吉特哈勃": 0,
+        "给特哈布": 0,
+        "吉特哈伯": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_deepseek",
+      "canonical": "DeepSeek",
+      "variants": [
+        "迪普西克",
+        "迪普希克",
+        "地普西克",
+        "迪普斯克"
+      ],
+      "pinyin": "DeepSeek",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "模型/API/Flash 语境",
+      "note": "英文 DeepSeek 被音译时按 DeepSeek 理解。",
+      "require_any": "(?i)(模型|api|key|flash|dsf|调用|本地|deepseek)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "迪普西克": 0,
+        "迪普希克": 0,
+        "地普西克": 0,
+        "迪普斯克": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_workbuddy",
+      "canonical": "WorkBuddy",
+      "variants": [
+        "沃克巴迪",
+        "沃克巴蒂",
+        "我可巴迪",
+        "沃克巴弟"
+      ],
+      "pinyin": "WorkBuddy",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "混元免费池/子代理语境",
+      "note": "英文 WorkBuddy 被音译时按 WorkBuddy 理解。",
+      "require_any": "(?i)(混元|免费池|子代理|模型|cli|调用|codebuddy|workbuddy)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "沃克巴迪": 0,
+        "沃克巴蒂": 0,
+        "我可巴迪": 0,
+        "沃克巴弟": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_codebuddy",
+      "canonical": "CodeBuddy",
+      "variants": [
+        "扣的巴迪",
+        "考德巴迪",
+        "扣德巴迪",
+        "扣的巴蒂"
+      ],
+      "pinyin": "CodeBuddy",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "混元 CLI/子代理语境",
+      "note": "英文 CodeBuddy 被音译时按 CodeBuddy 理解。",
+      "require_any": "(?i)(cli|混元|子代理|模型|调用|workbuddy|codebuddy)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "扣的巴迪": 0,
+        "考德巴迪": 0,
+        "扣德巴迪": 0,
+        "扣的巴蒂": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_code",
+      "canonical": "代码（code）",
+      "variants": [
+        "扣的",
+        "扣德",
+        "考德",
+        "寇德"
+      ],
+      "pinyin": "code",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "编程/仓库/脚本语境",
+      "note": "英文 code 被音译时按代码/code 理解。",
+      "require_any": "(代码|编写|修改|仓库|运行|脚本|程序|编译|报错|code)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "扣的": 0,
+        "扣德": 0,
+        "考德": 0,
+        "寇德": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_bug",
+      "canonical": "bug/缺陷",
+      "variants": [
+        "巴格",
+        "八哥",
+        "布格",
+        "布哥"
+      ],
+      "pinyin": "bug",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "程序/测试/修复语境",
+      "note": "英文 bug 被音译时按 bug/缺陷理解；“八哥”字面义不改。",
+      "require_any": "(修复|出现|排查|测试|代码|程序|游戏|报错|bug|缺陷)",
+      "exclude": "(八哥鸟|鹦鹉|鸟类)",
+      "negative": [],
+      "corpus_counts": {
+        "巴格": 0,
+        "八哥": 0,
+        "布格": 0,
+        "布哥": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_cache",
+      "canonical": "缓存（cache）",
+      "variants": [
+        "卡西",
+        "卡希",
+        "卡茜"
+      ],
+      "pinyin": "cache",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "模型/内存/命中语境",
+      "note": "英文 cache 被音译时按缓存/cache 理解。",
+      "require_any": "(缓存|内存|命中|清理|模型|输入|token|上下文)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "卡西": 0,
+        "卡希": 0,
+        "卡茜": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_ui",
+      "canonical": "UI",
+      "variants": [
+        "优艾",
+        "尤艾",
+        "幼艾",
+        "优爱"
+      ],
+      "pinyin": "UI",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "界面/设计/交互语境",
+      "note": "英文 UI 被音译时按 UI 理解。",
+      "require_any": "(设计|界面|交互|前端|布局|按钮|显示|页面)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "优艾": 0,
+        "尤艾": 0,
+        "幼艾": 0,
+        "优爱": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_api",
+      "canonical": "API",
+      "variants": [
+        "爱批",
+        "阿皮",
+        "挨批",
+        "艾皮"
+      ],
+      "pinyin": "API",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "接口/调用/密钥语境",
+      "note": "英文 API 被音译时按 API 理解。",
+      "require_any": "(接口|调用|key|Key|模型|平台|计费|密钥|api|API)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "爱批": 0,
+        "阿皮": 0,
+        "挨批": 0,
+        "艾皮": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_app",
+      "canonical": "App",
+      "variants": [
+        "爱普",
+        "阿普",
+        "爱浦"
+      ],
+      "pinyin": "App",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "应用/安卓/手机语境",
+      "note": "英文 App 被音译时按 App/应用理解。",
+      "require_any": "(应用|安装|开发|安卓|手机|软件|启动|app|App)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "爱普": 0,
+        "阿普": 0,
+        "爱浦": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_server",
+      "canonical": "服务器（server）",
+      "variants": [
+        "瑟弗",
+        "塞弗",
+        "塞佛"
+      ],
+      "pinyin": "server",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "部署/端口/连接语境",
+      "note": "英文 server 被音译时按服务器/server 理解。",
+      "require_any": "(部署|连接|端口|启动|重启|远程|服务|server|服务器)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "瑟弗": 0,
+        "塞弗": 0,
+        "塞佛": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_router",
+      "canonical": "路由器（router）",
+      "variants": [
+        "若特",
+        "路特",
+        "瑞特"
+      ],
+      "pinyin": "router",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "网络/网关/配置语境",
+      "note": "英文 router 被音译时按路由器/router 理解。",
+      "require_any": "(网络|网关|wifi|WiFi|配置|管理|端口|宽带|路由|router)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "若特": 0,
+        "路特": 0,
+        "瑞特": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_docker",
+      "canonical": "Docker",
+      "variants": [
+        "道克",
+        "多克",
+        "刀客"
+      ],
+      "pinyin": "Docker",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "容器/镜像语境",
+      "note": "英文 Docker 被音译时按 Docker 理解。",
+      "require_any": "(容器|镜像|部署|运行|服务|环境|docker)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "道克": 0,
+        "多克": 0,
+        "刀客": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_python",
+      "canonical": "Python",
+      "variants": [
+        "派森",
+        "派松",
+        "佩森"
+      ],
+      "pinyin": "Python",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "脚本/环境/依赖语境",
+      "note": "英文 Python 被音译时按 Python 理解。",
+      "require_any": "(脚本|环境|运行|安装|依赖|版本|代码|python|Python)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "派森": 0,
+        "派松": 0,
+        "佩森": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_windows",
+      "canonical": "Windows",
+      "variants": [
+        "温斗斯",
+        "温豆思",
+        "温多斯",
+        "闻斗斯"
+      ],
+      "pinyin": "Windows",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "系统/电脑/更新语境",
+      "note": "英文 Windows 被音译时按 Windows 理解。",
+      "require_any": "(系统|电脑|更新|安装|程序|windows|Windows)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "温斗斯": 0,
+        "温豆思": 0,
+        "温多斯": 0,
+        "闻斗斯": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_memory",
+      "canonical": "memory/记忆",
+      "variants": [
+        "麦莫里",
+        "美莫里",
+        "妹摸里"
+      ],
+      "pinyin": "memory",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "记忆/上下文/文件语境",
+      "note": "英文 memory 被音译时按 memory/记忆理解。",
+      "require_any": "(记忆|保存|写入|读取|上下文|memory|Memory)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "麦莫里": 0,
+        "美莫里": 0,
+        "妹摸里": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_rustdesk",
+      "canonical": "RustDesk",
+      "variants": [
+        "拉斯特戴斯克",
+        "拉斯克戴斯克",
+        "罗斯特戴斯克"
+      ],
+      "pinyin": "RustDesk",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "远程桌面语境",
+      "note": "英文 RustDesk 被音译时按 RustDesk 理解。",
+      "require_any": "(远程|桌面|控制|连接|配置|rustdesk|RustDesk)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "拉斯特戴斯克": 0,
+        "拉斯克戴斯克": 0,
+        "罗斯特戴斯克": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_tailscale",
+      "canonical": "Tailscale",
+      "variants": [
+        "泰尔斯凯尔",
+        "泰尔斯盖尔",
+        "泰尔斯卡尔"
+      ],
+      "pinyin": "Tailscale",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "组网/远程访问语境",
+      "note": "英文 Tailscale 被音译时按 Tailscale 理解。",
+      "require_any": "(组网|远程|网关|连接|网络|tailscale|Tailscale)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "泰尔斯凯尔": 0,
+        "泰尔斯盖尔": 0,
+        "泰尔斯卡尔": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_max",
+      "canonical": "Max",
+      "variants": [
+        "麦克斯",
+        "马克思",
+        "麦克思"
+      ],
+      "pinyin": "Max",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "模型/套餐/额度语境",
+      "note": "英文 Max 被音译时按 Max 理解；“马克思”字面义不改。",
+      "require_any": "(模型|套餐|版本|额度|订阅|glm|GLM|qwen|Qwen|max|Max)",
+      "exclude": "(马克思|马克思主义)",
+      "negative": [],
+      "corpus_counts": {
+        "麦克斯": 0,
+        "马克思": 0,
+        "麦克思": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_plus",
+      "canonical": "Plus",
+      "variants": [
+        "普拉斯",
+        "普拉丝"
+      ],
+      "pinyin": "Plus",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "套餐/订阅/版本语境",
+      "note": "英文 Plus 被音译时按 Plus 理解。",
+      "require_any": "(套餐|订阅|会员|版本|模型|plus|Plus)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "普拉斯": 0,
+        "普拉丝": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_pro",
+      "canonical": "Pro",
+      "variants": [
+        "普罗",
+        "普洛"
+      ],
+      "pinyin": "Pro",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "套餐/订阅/版本语境",
+      "note": "英文 Pro 被音译时按 Pro 理解；“普罗大众”字面义不改。",
+      "require_any": "(套餐|订阅|会员|版本|升级|付费|模型|pro|Pro)",
+      "exclude": "(普罗大众|普罗米修斯)",
+      "negative": [],
+      "corpus_counts": {
+        "普罗": 0,
+        "普洛": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "en_flash",
+      "canonical": "Flash",
+      "variants": [
+        "弗拉什",
+        "弗莱什",
+        "福莱什",
+        "弗兰什"
+      ],
+      "pinyin": "Flash",
+      "category": "英文音译（防御）",
+      "confidence": "medium",
+      "auto_apply": false,
+      "hook_hint": true,
+      "scope": "模型/体验套餐语境",
+      "note": "英文 Flash 被音译时按 Flash 理解。",
+      "require_any": "(?i)(模型|glm|deepseek|体验套餐|flash|额度|5\\.3|5\\.4)",
+      "exclude": "",
+      "negative": [],
+      "corpus_counts": {
+        "弗拉什": 0,
+        "弗莱什": 0,
+        "福莱什": 0,
+        "弗兰什": 0
+      },
+      "evidence": []
+    }
+  ]
+}

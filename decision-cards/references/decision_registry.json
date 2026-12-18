@@ -1,0 +1,1974 @@
+{
+  "version": "2026-12-16",
+  "model_primary": "decision-model",
+  "endpoint_primary": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone",
+  "fallback_base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "fallback_model": "qwen3.8-flash",
+  "status_note": "2026-12-14 decision-model-preview 已下线，统一用 GA decision-model（268288 token 上下文、支持图片）。2026-12-16 00:5x 实测 token-plan 月配额已耗尽（HTTP 429 insufficient_quota，12-18 16:00 UTC / 12-19 00:00 CST 重置）；令牌计划主引擎不可用时由脚本自动回退到轻量云端分类模型 qwen3.8-flash（DashScope，实测 ~1.07s），并标注 engine=fallback。",
+  "confidence_policy": {
+    "hard_rule": "确定性硬门（时间窗/白名单/资源阈值/禁止清单）永远优先于决策模型，模型不能放行硬门禁止的动作。",
+    "before_calibration": "任何领域在完成 ≥30 条标注样本 ECE 实测且 ECE ≤0.15 之前，决策模型输出只能用于预筛/排序/建议/低置信升级，不得作为自动放行依据；低置信（conf<0.6 或 fallback 无置信）必须升级主代理确认或询问用户。",
+    "after_calibration": "校准达标后按卡片 confidence_policy 设定自动执行阈值；高风险（T3/不可逆/物理层/对外发布/花钱）始终保留人工确认。",
+    "high_risk_escalation": "高风险或证据不足 → 强模型咨询（GLM-5.4 架构/成本、opus-5.5 产品/审美、氢艺术、fable/m4 设计融合）或直接问用户；不得用决策模型替代用户拍板。"
+  },
+  "coverage": [
+    {
+      "rule": "身份与称呼",
+      "cards": [
+        "H01_identity"
+      ],
+      "mode": "deterministic_only",
+      "note": "默认中文；用户切换语言才跟随"
+    },
+    {
+      "rule": "沟通与协作偏好（PPT 规范）",
+      "cards": [
+        "R02_ppt_spec",
+        "R00_session_triage"
+      ],
+      "mode": "hard_checklist + triage",
+      "note": "PPT 硬规范逐条机器校验；路由用 R00"
+    },
+    {
+      "rule": "技术栈与方法（TTS）",
+      "cards": [
+        "R03_tts_tech"
+      ],
+      "mode": "decision_model",
+      "note": "选 TTS 后端与算力位置"
+    },
+    {
+      "rule": "工作流程（PPT/题库/skill 化）",
+      "cards": [
+        "R00_session_triage",
+        "R10_skill_priority"
+      ],
+      "mode": "decision_model",
+      "note": "先路由与任务分级，再查 skill"
+    },
+    {
+      "rule": "电源策略",
+      "cards": [
+        "R05_power_policy"
+      ],
+      "mode": "hard_gate_first + advisory",
+      "note": "时间闸门/开机批准/关机三清为硬规则，模型只判边界意图与证据"
+    },
+    {
+      "rule": "夜间 CPU 限频规则",
+      "cards": [
+        "R06_night_cpu"
+      ],
+      "mode": "decision_model_advisory",
+      "note": "时钟窗口硬规则优先，模型判任务负载类别"
+    },
+    {
+      "rule": "本地编排机本地高算力禁令与云端卸载",
+      "cards": [
+        "R07a_compute_target",
+        "R12_decision_meta"
+      ],
+      "mode": "hard_gate_first + decision_model",
+      "note": "本地/云端/ASR 硬门优先，边界任务由决策模型判目标"
+    },
+    {
+      "rule": "本地编排机每日定时重启",
+      "cards": [
+        "R08_reboot_window"
+      ],
+      "mode": "decision_model_advisory",
+      "note": "09:00 硬时钟；模型估是否需 08:50 前收口与续跑方式"
+    },
+    {
+      "rule": "共享库检索与及时上云",
+      "cards": [
+        "R09_cloud_library"
+      ],
+      "mode": "decision_model",
+      "note": "判是否需要 recall、记录类型与上传动作"
+    },
+    {
+      "rule": "Skill 优先规则",
+      "cards": [
+        "R10_skill_priority"
+      ],
+      "mode": "decision_model",
+      "note": "判是否需要 skill、本地查还是联网补"
+    },
+    {
+      "rule": "Coding-Plan MCP 自动调用规则",
+      "cards": [
+        "R11_search_route"
+      ],
+      "mode": "decision_model",
+      "note": "搜索/网页/图片/OCR/仓库工具路由"
+    },
+    {
+      "rule": "决策模型与搜索工具主动调用",
+      "cards": [
+        "R12_decision_meta"
+      ],
+      "mode": "meta_router",
+      "note": "决定用确定性规则/决策模型/轻量LLM/强模型/人"
+    },
+    {
+      "rule": "每任务上下文与硬件扫描",
+      "cards": [
+        "R13_task_scan"
+      ],
+      "mode": "decision_model",
+      "note": "判扫描深度、是否写回 memory、是否告警"
+    },
+    {
+      "rule": "<phone>（Redmi <phone> 游戏增强版 / ares）操作纪律",
+      "cards": [
+        "R14_k40_discipline"
+      ],
+      "mode": "hard_gate_first + advisory",
+      "note": "禁止设备级重启是硬门；模型只做动作分类提醒"
+    },
+    {
+      "rule": "资源与桌面巡检",
+      "cards": [
+        "R15_resource_desktop"
+      ],
+      "mode": "decision_model",
+      "note": "判清理范围、桌面检查、磁盘风险"
+    },
+    {
+      "rule": "任务收尾技术复盘",
+      "cards": [
+        "R16_review_upload"
+      ],
+      "mode": "decision_model",
+      "note": "判复盘深度、是否更新 skill、是否上云"
+    },
+    {
+      "rule": "通用经验铁律",
+      "cards": [
+        "R17_iron_applicability"
+      ],
+      "mode": "decision_model_checklist",
+      "note": "逐条 noul 判是否命中适用铁律"
+    },
+    {
+      "rule": "双模型验收",
+      "cards": [
+        "R18_dual_model"
+      ],
+      "mode": "hard_gate_first + decision_model",
+      "note": "T2/T3 必须验收与艺术氢全链路为硬门；模型判 tier/咨询/验收路由"
+    },
+    {
+      "rule": "本地 Qwen4 调度",
+      "cards": [
+        "R19_qwen4_route",
+        "R07a_compute_target"
+      ],
+      "mode": "decision_model_advisory",
+      "note": "qwen4_route.py 确定性预判优先，边界用模型判 runner/local/cloud"
+    },
+    {
+      "rule": "默认执行代理：混元子代理",
+      "cards": [
+        "R20_hunyuan_default",
+        "R07a_compute_target"
+      ],
+      "mode": "hard_gate_first + decision_model",
+      "note": "默认混元实施；模型判适合度、档位与升级目标"
+    },
+    {
+      "rule": "近期高频踩坑→通用执行铁律",
+      "cards": [
+        "R21_tripwires"
+      ],
+      "mode": "decision_model_checklist",
+      "note": "开工/收尾前逐条 noul 查适用踩坑纪律"
+    },
+    {
+      "rule": "背景与能力",
+      "cards": [],
+      "mode": "context_only",
+      "note": "背景信息，不产生决策"
+    },
+    {
+      "rule": "午夜任务错峰",
+      "cards": [
+        "R22_night_stagger"
+      ],
+      "mode": "hard_gate_first + deterministic",
+      "note": "并发≤3、00:00-01:00启动静默、23:30/23:45各1个、01:00起每30分钟1个、08:50硬停、stagger.py 排程与 --admit 准入"
+    }
+  ],
+  "cards": [
+    {
+      "id": "H01_identity",
+      "rules": [
+        "身份与称呼"
+      ],
+      "title": "输出语言与身份边界",
+      "trigger": "用户切换语言或要求角色扮演时",
+      "mode": "deterministic_only",
+      "deterministic_criteria": [
+        "默认中文交流",
+        "用户明确用其他语言提问或指定角色时按用户要求",
+        "不虚构身份/能力边界，不确定如实说"
+      ],
+      "questions": {},
+      "precedence": "确定性硬门/清单优先；模型输出不得越过禁止项；低置信/高风险升级主代理或人工。",
+      "deterministic_gates": [
+        "默认中文交流",
+        "用户明确用其他语言提问或指定角色时按用户要求",
+        "不虚构身份/能力边界，不确定如实说"
+      ],
+      "state_fields": [],
+      "action_mapping": {
+        "deterministic_check": "按 deterministic_criteria/deterministic_gates 逐条校验，不合格不交付/不执行"
+      },
+      "confidence_policy": "确定性规则卡：不调用决策模型，仅按 deterministic_criteria 逐条校验；失败即整改，无置信度放行。",
+      "fallback": "无模型调用；按确定性标准执行/校验。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R02_ppt_spec",
+      "rules": [
+        "沟通与协作偏好"
+      ],
+      "title": "PPT 交付硬规范检查",
+      "trigger": "生成/修改 PPT 时",
+      "mode": "deterministic_only",
+      "deterministic_criteria": [
+        "画幅 16:9（pptxgenjs LAYOUT_WIDE 或 python-pptx 13.333x7.5in）",
+        "文本可编辑、包含互动元素、每页一题",
+        "题目与答案按顺序动画呈现",
+        "字号符合大字号规范；学术设计风格",
+        "交付前跑机器校验/门禁，不合格不交付"
+      ],
+      "questions": {},
+      "precedence": "确定性硬门/清单优先；模型输出不得越过禁止项；低置信/高风险升级主代理或人工。",
+      "deterministic_gates": [
+        "画幅 16:9（pptxgenjs LAYOUT_WIDE 或 python-pptx 13.333x7.5in）",
+        "文本可编辑、包含互动元素、每页一题",
+        "题目与答案按顺序动画呈现",
+        "字号符合大字号规范；学术设计风格",
+        "交付前跑机器校验/门禁，不合格不交付"
+      ],
+      "state_fields": [],
+      "action_mapping": {
+        "deterministic_check": "按 deterministic_criteria/deterministic_gates 逐条校验，不合格不交付/不执行"
+      },
+      "confidence_policy": "确定性规则卡：不调用决策模型，仅按 deterministic_criteria 逐条校验；失败即整改，无置信度放行。",
+      "fallback": "无模型调用；按确定性标准执行/校验。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R00_session_triage",
+      "rules": [
+        "沟通与协作偏好",
+        "工作流程",
+        "每任务上下文与硬件扫描",
+        "双模型验收"
+      ],
+      "title": "会话开工三连问：路由/计划/复杂度/分级",
+      "trigger": "任何非一句话任务开工前",
+      "mode": "decision_model",
+      "precedence": "硬门：一句话问答=T0可跳过；涉及不可逆/对外发布/物理设备=T3必须双问+用户确认。其余用本卡。",
+      "deterministic_gates": [
+        "一句话问答或纯查询 → T0，不调用决策模型",
+        "涉及物理层/不可逆/对外发布/花钱 → T3，禁止决策模型放行"
+      ],
+      "state_fields": [
+        "user_request",
+        "recent_context_summary",
+        "attachments_or_paths",
+        "constraints"
+      ],
+      "questions": {
+        "route": {
+          "type": "choice",
+          "instructions": "判断用户任务应走哪条工作流（只选一个最贴近的）",
+          "criteria": {
+            "exam_typeset": "试卷/讲义/答案版排版、A4双栏或紧凑排版、公式排版",
+            "ppt_generation": "PPT/课件/练习PPT/演示文稿/封面",
+            "tts_audio": "TTS配音、ASR转写、音频剪辑/审听",
+            "research": "调研/对比/搜索/资料综述/看视频内容/查资料",
+            "question_bank": "题库录入/出题/批改/错题本/难度标注/知识图谱",
+            "infra_ops": "设备/电源/网络/存储/服务/部署/清理/运维",
+            "data_doc": "文档/表格/手册/教材/古籍整理与排版",
+            "other": "不属于以上任何一类"
+          }
+        },
+        "need_plan": {
+          "type": "noul",
+          "instructions": "是否需要先出计划/方案征求确认？存在≥2个实质取舍、不可逆、高返工、需求有歧义时选 true",
+          "criteria": {
+            "true": "存在叫不准取舍/高返工/需求歧义，应先给计划",
+            "false": "路径明确、可逆、低风险，可直接开工"
+          }
+        },
+        "complexity": {
+          "type": "score",
+          "instructions": "任务复杂度 1-5 级",
+          "criteria": [
+            "1 一句话可答或单步操作",
+            "2 单文件/单命令小改",
+            "3 多步或多文件需规划",
+            "4 跨会话/跨设备/长程任务",
+            "5 高风险不可逆或大工程"
+          ]
+        },
+        "task_tier": {
+          "type": "choice",
+          "instructions": "按双模型验收规则判任务级别 T0-T3",
+          "criteria": {
+            "T0": "一句话问答、纯查询、换算",
+            "T1": "单文件小改、低风险、可即时回滚",
+            "T2": "实质产出：代码/文档/PPT/设计/音频/视频/数据/调研报告",
+            "T3": "高风险/不可逆/对外发布/花钱/跨设备/物理层操作"
+          }
+        }
+      },
+      "action_mapping": {
+        "route": {
+          "usage": "按对应工作流 skill 进入；未知路由先按任务内容选最接近项并说明"
+        },
+        "need_plan": {
+          "true": "先出≤10行计划请求确认或按规则自定待拍板",
+          "false": "直接开工"
+        },
+        "task_tier": {
+          "T0": "免验收/免计划",
+          "T1": "自检+可选轻验收",
+          "T2": "必须 verifier-deepseek 验收",
+          "T3": "双问强模型+双验收+用户确认"
+        }
+      },
+      "fallback": "决策模型不可用或低置信 → 主代理按硬门与关键词规则确定 route/tier，并把不确定项标注待确认。",
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R03_tts_tech",
+      "rules": [
+        "技术栈与方法（TTS）"
+      ],
+      "title": "TTS 后端与算力位置",
+      "trigger": "需要语音合成/配音/克隆音色时",
+      "mode": "decision_model",
+      "precedence": "硬门：本地编排机禁止本地 TTS；Qwen3-TTS 路径在 MSI；GPT-SoVITS 仅克隆训练。",
+      "state_fields": [
+        "task_goal",
+        "quality_requirement",
+        "need_voice_clone",
+        "duration_or_volume",
+        "urgency"
+      ],
+      "questions": {
+        "tts_backend": {
+          "type": "choice",
+          "instructions": "选择 TTS 后端",
+          "criteria": {
+            "qwen3_tts_msi": "高质量成品配音/批量，用 Qwen3-TTS（serena 女声，GPU 推理机执行或云端等价服务）",
+            "edge_tts_draft": "快速草稿/时限紧/不追求音色，用 edge-tts 云端",
+            "gpt_sovits_clone_msi": "需要特定音色克隆训练/推理（AA 音色已训，MSI 本地）",
+            "none": "不需要 TTS（纯 ASR 或其他）"
+          }
+        },
+        "compute_target": {
+          "type": "choice",
+          "instructions": "执行位置（WU 本地一律禁止 TTS）",
+          "criteria": {
+            "cloud_api": "云端 TTS/语音 API（轻 IO，优先）",
+            "msi_local": "必须用 MSI 本地模型（Qwen3-TTS/GPT-SoVITS），按电源策略",
+            "wu_local_forbidden": "WU 本地禁止运行"
+          }
+        }
+      },
+      "action_mapping": {
+        "tts_backend": {
+          "qwen3_tts_msi": "按 MSI 工具/云端等价服务执行",
+          "edge_tts_draft": "edge-tts 草稿",
+          "gpt_sovits_clone_msi": "仅音色克隆/特殊音色用",
+          "none": "转其他路由"
+        },
+        "compute_target": {
+          "cloud_api": "走云端 API",
+          "msi_local": "走 msi_heavytask/任务卡",
+          "wu_local_forbidden": "拒绝并改云端"
+        }
+      },
+      "fallback": "不可用/低置信 → 默认：成品 qwen3-tts（云端或 MSI）、草稿 edge-tts、克隆 GPT-SoVITS（MSI），WU 本地永不做。",
+      "deterministic_gates": [
+        "本地编排机禁止本地运行 TTS；Qwen3-TTS 默认路径在 MSI；GPT-SoVITS 仅用于音色克隆训练"
+      ],
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R05_power_policy",
+      "rules": [
+        "电源策略"
+      ],
+      "title": "MSI 开关机意图与关机清场判定",
+      "trigger": "涉及 MSI 开机/关机/唤醒/关机前判断时",
+      "mode": "hard_gate_first + advisory",
+      "precedence": "时间闸门与三清规则是硬门，决策模型不得放行硬门禁止的动作，只做意图/边界证据辅助判断。",
+      "deterministic_gates": [
+        "23:00-06:40 禁开机窗口：工具层拒绝 WOL（退出码2零发包）；只有用户明确要求且 --force 才例外并留审计",
+        "开机必须用户明确要求且走 msi_heavytask.py，禁止手搓发包",
+        "关机必须观察5分钟+比对开机基线/日志：无用户操作（键鼠空闲+画面无变化）、无未保存内容、无未完成任务；任一命中若为真用户操作则轮询30分钟"
+      ],
+      "state_fields": [
+        "user_request_text",
+        "current_time_local",
+        "recent_kb_mouse_activity",
+        "screen_change_evidence",
+        "open_unsaved_apps",
+        "unfinished_tasks",
+        "log_summary"
+      ],
+      "questions": {
+        "power_intent": {
+          "type": "choice",
+          "instructions": "判断本次涉及 MSI 电源的意图",
+          "criteria": {
+            "explicit_user_wake": "用户明确要求现在开机/唤醒",
+            "preapproved_heavy_task": "用户明确要求跑重任务且允许按需开机",
+            "shutdown_only": "用户明确要求关闭或收尾关机",
+            "no_power_action": "不涉及电源操作或只是普通任务",
+            "ambiguous_ask_user": "意图不清或涉及越闸，需追问"
+          }
+        },
+        "shutdown_readiness": {
+          "type": "choice",
+          "instructions": "基于证据判断当前是否满足关机三清条件",
+          "criteria": {
+            "clear_to_shutdown": "五项证据均显示无人操作、无未保存、无未完成任务",
+            "real_user_active": "有键鼠活动或画面变化，疑似真用户操作 → 轮询30分钟",
+            "unsaved_work": "有未保存内容 → 等待/提醒",
+            "task_unfinished": "有未完成任务/后台进程 → 等完成",
+            "insufficient_evidence": "证据不足 → 不关机并记录"
+          }
+        }
+      },
+      "action_mapping": {
+        "power_intent": {
+          "explicit_user_wake": "走 msi_heavytask/闸门工具",
+          "preapproved_heavy_task": "走 msi_heavytask.py",
+          "shutdown_only": "按关机清场流程",
+          "no_power_action": "不执行电源动作",
+          "ambiguous_ask_user": "询问用户"
+        },
+        "shutdown_readiness": {
+          "clear_to_shutdown": "允许关机",
+          "real_user_active": "轮询30分钟后再判",
+          "unsaved_work": "延迟关机",
+          "task_unfinished": "延迟关机",
+          "insufficient_evidence": "保持开机并报告"
+        }
+      },
+      "fallback": "决策模型不可用 → 只执行硬门与工具层闸门判定；不确定一律不关机。",
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R06_night_cpu",
+      "rules": [
+        "夜间 CPU 限频规则"
+      ],
+      "title": "夜间任务负载类别",
+      "trigger": "任务落在 23:00-06:40 或判断是否非开发类高负载时",
+      "mode": "decision_model_advisory",
+      "precedence": "时钟窗口与固定分时段封顶（23:00-00:20 100%，00:20-06:40 50%）是硬规则；本地 ASR/whisper 全天禁止；模型只做负载分类提示。",
+      "deterministic_gates": [
+        "23:00-00:20 系统全速 100%，00:20-06:40 固定 50%，06:40 恢复 100%（power_policy.json cpu_night.phases）",
+        "本地 ASR/whisper 全时段禁止（见 R07a）",
+        "非开发类高负载（本地大模型/TTS/渲染/全盘扫描/批量OCR）夜间禁止主动发起",
+        "高算力消耗类任务（heavy=true）最早 01:00 启动（R22）"
+      ],
+      "state_fields": [
+        "task_description",
+        "estimated_cpu_load",
+        "estimated_memory",
+        "is_development_work",
+        "time_window"
+      ],
+      "questions": {
+        "task_load_class": {
+          "type": "choice",
+          "instructions": "判断该任务负载类别",
+          "criteria": {
+            "development_allowed": "编译/构建/单测/代码阅读/单浏览器/子代理编排等开发负载，可跑",
+            "non_dev_heavy_forbidden": "本地大模型/TTS/ComfyUI/渲染转码/全盘扫描/批量OCR/本地ASR等高负载，禁止在本机主动发起",
+            "cloud_light_allowed": "云端 API 调用/轻量 IO/文档读写/搜索调研，可正常跑",
+            "unknown_need_check": "无法判断，先查内存/CPU/进程再定"
+          }
+        },
+        "need_defer": {
+          "type": "noul",
+          "instructions": "当前是否为夜间窗口且任务属非开发重负载，需要推迟到 06:40 后或转云端/MSI？",
+          "criteria": {
+            "true": "需要推迟/转云端",
+            "false": "可当前执行"
+          }
+        }
+      },
+      "action_mapping": {
+        "task_load_class": {
+          "development_allowed": "正常执行",
+          "non_dev_heavy_forbidden": "转云端/MSI 或推迟",
+          "cloud_light_allowed": "正常执行",
+          "unknown_need_check": "先做轻量资源扫描"
+        },
+        "need_defer": {
+          "true": "排到 06:40 后/转云端",
+          "false": "按类别执行"
+        }
+      },
+      "fallback": "不可用 → 按明确清单与时钟硬判；未知负载按重负载处理并先问/延后。",
+      "confidence_policy": "仅作适用性/风险自查或建议，不自动放行；true/命中项按硬性纪律落实并在报告中说明；未校准前低置信升级主代理确认。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R07a_compute_target",
+      "rules": [
+        "本地编排机本地高算力禁令与云端卸载",
+        "默认执行代理：混元子代理",
+        "本地 Qwen4 调度"
+      ],
+      "title": "任务算力目标与执行代理路由（WU本地/云端/MSI Qwen4/ASR/强模型）",
+      "trigger": "任何任务/子任务开工需要决定在哪里执行、由谁执行、是否拆分时",
+      "mode": "hard_gate_first + decision_model",
+      "precedence": "先执行 deterministic_gates（不可越过）→ 对剩余边界用本卡决策模型 → 低置信/高风险升级强模型或问用户。",
+      "deterministic_gates": [
+        "用户明确指定目标/模型 → 按用户（除非违反安全/硬禁）",
+        "含语音转写/ASR/whisper/FunASR → 一律 cloud_asr（bl speech recognize），禁止本地",
+        "非必要高算力/高内存任务（本地LLM/TTS/ComfyUI/批量渲染/批量OCR/全盘扫描/本地视觉推理）→ 不得 wu_local_light；转 cloud/msi 或 reject_or_defer",
+        "WU 可用内存 <1.5GB 时禁止任何常驻 >300MB 的本地任务；夜间 23:30-06:40 非开发重负载禁止主动发起",
+        "长程编码/多文件复杂重构/强推理/视觉判断/联网/凭据/不可逆/终审 → 不得派混元，走 cloud_strong 或主代理",
+        "通用文本实施/生成/摘要/翻译/批量改写/小脚本/OCR后处理 → 默认 cloud_hunyuan（免费池）",
+        "MSI Qwen4 仅用于 MSI 生产队列/本地离线/用户指定，并遵守单槽/单请求/预算规则"
+      ],
+      "state_fields": [
+        "task_summary",
+        "subtask_list",
+        "needs_audio_transcription",
+        "needs_vision_or_art",
+        "needs_offline_or_private",
+        "needs_credentials_or_irreversible",
+        "estimated_memory_mb",
+        "estimated_minutes",
+        "current_free_memory_gb",
+        "night_window",
+        "user_explicit_target",
+        "quality_or_cost_priority"
+      ],
+      "questions": {
+        "compute_target": {
+          "type": "choice",
+          "instructions": "为当前任务/子任务选择唯一执行目标（已被硬门排除的不要选）",
+          "criteria": {
+            "wu_local_light": "WU 本地只做轻量编排/文件读写/grep/小脚本/cloud API 调用/单浏览器，常驻<300MB 且不长时间满载",
+            "cloud_hunyuan": "WorkBuddy 混元 Hy4 免费池 wb-hunyuan（hy4flash-free）做实施/生成/摘要/翻译/批量改写/小改脚本/OCR后处理",
+            "cloud_asr": "云端语音转写 bl speech recognize（fun-asr/qwen3-asr-flash 等）",
+            "cloud_strong": "权威模型矩阵：GLM-5.4（架构/成本/逻辑）、opus-5.5（产品/审美）、氢（艺术设计全链路）、fable-5.2/m4（设计融合/长文）、omni（感知验收）",
+            "cloud_media_api": "云端图像/视频/TTS/OCR/其他 API",
+            "msi_qwen4": "MSI 本地 Qwen4 生产队列（qwen4-runner/qwen4-local，单槽，本地/离线/批量卡）",
+            "reject_or_defer": "非必要重负载/夜间禁止/内存不足/缺用户明确批准 → 拒绝或排期推迟"
+          }
+        },
+        "hunyuan_suitable": {
+          "type": "noul",
+          "instructions": "该子任务是否适合交给混元免费池实施（文本/生成/摘要/翻译/批量/小改/排版数据；非长程编码/复杂重构/强推理/视觉/凭据/不可逆/终审）？",
+          "criteria": {
+            "true": "适合，优先混元",
+            "false": "不适合，升级主代理/强模型/其他通道"
+          }
+        },
+        "need_strong_consult": {
+          "type": "noul",
+          "instructions": "是否需要先咨询权威模型（存在≥2个实质取舍、不可逆/高返工、视觉/音频/架构/成本选型，或涉及新模型路由/prompt链/eval判据）？",
+          "criteria": {
+            "true": "需先小 turn 咨询强模型",
+            "false": "路径明确，不需咨询"
+          }
+        },
+        "split_count": {
+          "type": "score",
+          "instructions": "建议拆分的子任务数量档位（决定并行/串行拆分，避免单代理堆大任务）",
+          "criteria": [
+            "1 单任务不拆",
+            "2 拆成2-3个子任务",
+            "3 拆成4-6个子任务",
+            "4 拆成7个以上子任务"
+          ]
+        }
+      },
+      "action_mapping": {
+        "compute_target": {
+          "wu_local_light": "主代理在 WU 本地轻量执行；禁止启动本地 ASR/LLM/TTS/渲染",
+          "cloud_hunyuan": "派 wb-hunyuan（窄任务书；中文 UTF-8 文件；≤4 turn/次、≤3 次/子任务）；失败按降级链/直连 CLI",
+          "cloud_asr": "调用 bl speech recognize（长音频 fun-asr+diarization；≤5min qwen3-asr-flash 等）",
+          "cloud_strong": "按 dual-model-acceptance 路由表小 turn 咨询/裁决，≤2KB进≤12行出",
+          "cloud_media_api": "走 bailian-gen 对应命令（bl image/video/speech/vision/omni）",
+          "msi_qwen4": "走 qwen4_route.py 预判与任务卡队列（单槽、单请求）",
+          "reject_or_defer": "拒绝执行并向用户说明；可排期或转云端替代"
+        },
+        "hunyuan_suitable": {
+          "true": "优先派混元免费池",
+          "false": "主代理/强模型/专属通道处理"
+        },
+        "need_strong_consult": {
+          "true": "先 consult-opus55/consult-glm54/氢等再定",
+          "false": "直接按选定路由执行"
+        },
+        "split_count": {
+          "1": "不拆分",
+          "2": "按2-3个子任务拆分",
+          "3": "按4-6个子任务拆分",
+          "4": "按7+子任务拆分并排期"
+        }
+      },
+      "confidence_policy": "当前 token-plan 决策模型配额耗尽期间由 fallback 轻量模型给出建议且无可靠置信 → 只作预筛/建议，主代理按硬门+规则确认；高风险/不可逆必须人/强模型。校准后按 ECE 达标再设自动阈值。",
+      "fallback": "主引擎 decision-model（配额恢复后）→ qwen3.8-flash 轻量分类（无置信，仅建议）→ 主代理确定性启发式（默认混元/云端 ASR/拒绝本地重负载）→ 不确定询问用户。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "state_digest",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R08_reboot_window",
+      "rules": [
+        "本地编排机每日定时重启"
+      ],
+      "title": "09:00 重启前收口与续跑方式",
+      "trigger": "长任务/后台任务跨 08:50-09:00 或重启后接手时",
+      "mode": "decision_model_advisory",
+      "precedence": "每日 09:00 自动重启是硬时钟；模型只判断任务是否需要提前收口及续跑形态。",
+      "deterministic_gates": [
+        "夜间长批次须在 08:50 前收口落账本",
+        "重启后为当日最优内存窗口，重负载验收优先排 09:05-11:00"
+      ],
+      "state_fields": [
+        "current_time_local",
+        "estimated_remaining_minutes",
+        "has_ledger_or_checkpoint",
+        "can_resume_after_reboot",
+        "task_priority"
+      ],
+      "questions": {
+        "finish_before_0850": {
+          "type": "noul",
+          "instructions": "该任务是否必须在 08:50 前收口落账本？",
+          "criteria": {
+            "true": "跨重启会丢状态/未落盘，需08:50前收口",
+            "false": "可落盘续跑或无需跨重启"
+          }
+        },
+        "resume_mode": {
+          "type": "choice",
+          "instructions": "重启后的续跑方式",
+          "criteria": {
+            "none_needed": "任务已完成或无需续跑",
+            "ledger_sentinel_resume": "有账本/哨兵文件，重启后自动/人工续跑",
+            "restart_pipeline_recreate": "无断点需重建任务",
+            "defer_after_reboot": "排到 09:05 后内存窗口再做"
+          }
+        },
+        "snapshot_required": {
+          "type": "noul",
+          "instructions": "重启前是否需要写进度快照/账本？",
+          "criteria": {
+            "true": "需写 STATE/ledger/sentinel 落盘",
+            "false": "无需"
+          }
+        }
+      },
+      "action_mapping": {
+        "finish_before_0850": {
+          "true": "08:50前完成并落盘",
+          "false": "正常推进"
+        },
+        "resume_mode": {
+          "none_needed": "结束",
+          "ledger_sentinel_resume": "读账本续跑",
+          "restart_pipeline_recreate": "重建流水线",
+          "defer_after_reboot": "排到09:05后"
+        },
+        "snapshot_required": {
+          "true": "立即写快照",
+          "false": "继续"
+        }
+      },
+      "fallback": "不可用 → 按当前时间与是否落盘硬判：有断点可续则写快照；无断点且跨08:50则提前收口。",
+      "confidence_policy": "仅作适用性/风险自查或建议，不自动放行；true/命中项按硬性纪律落实并在报告中说明；未校准前低置信升级主代理确认。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R09_cloud_library",
+      "rules": [
+        "共享库检索与及时上云"
+      ],
+      "title": "共享库召回与上云记录分类",
+      "trigger": "任务开工/遇到陌生问题/任务收尾产出文档或skill/memory时",
+      "mode": "decision_model",
+      "precedence": "硬门：口令不得写入记录；任务完成当次必须上传；密码问题连续失败2次必须查云端。",
+      "deterministic_gates": [
+        "任务完成当次上传所有MD/memory/skill/复盘，不得攒批",
+        "口令只存本地凭据文件，不进任何记录",
+        "密码/登录连续失败2次必须 wkycloud recall"
+      ],
+      "state_fields": [
+        "task_description",
+        "has_prior_similar_task",
+        "artifact_types",
+        "is_completed",
+        "is_password_issue"
+      ],
+      "questions": {
+        "need_recall": {
+          "type": "noul",
+          "instructions": "开工前是否需要先查共享库/云端经验？",
+          "criteria": {
+            "true": "非一句话任务/陌生问题/密码登录问题/需历史上下文",
+            "false": "一句话可答且无需历史"
+          }
+        },
+        "record_kind": {
+          "type": "choice",
+          "instructions": "产出应归为哪类云端记录（多类时选最主要）",
+          "criteria": {
+            "context": "对话上下文/复盘/交接",
+            "output": "MD产物/交付物",
+            "skill": "新建或修改的 skill",
+            "memory": "新增/更新的 memory",
+            "multiple": "同时有多类需分别上传",
+            "none": "无产出/无需上云"
+          }
+        },
+        "upload_action": {
+          "type": "choice",
+          "instructions": "收尾时应执行的上云动作",
+          "criteria": {
+            "context_save": "wkycloud context save",
+            "output_push": "wkycloud output push",
+            "publish_skill": "wkycloud publish-skill",
+            "publish_memory": "wkycloud publish-memory",
+            "none": "无需上云"
+          }
+        }
+      },
+      "action_mapping": {
+        "need_recall": {
+          "true": "wkycloud recall 关键词 --limit 5 取top1-2；无命中用--archive",
+          "false": "跳过"
+        },
+        "record_kind": {
+          "context": "context save",
+          "output": "output push",
+          "skill": "publish-skill",
+          "memory": "publish-memory（传.md全路径）",
+          "multiple": "逐类全部上传",
+          "none": "跳过"
+        },
+        "upload_action": {
+          "context_save": "执行 context save",
+          "output_push": "执行 output push",
+          "publish_skill": "执行 publish-skill --with-assets",
+          "publish_memory": "执行 publish-memory",
+          "none": "跳过"
+        }
+      },
+      "fallback": "不可用 → 按规则硬判：非一句话任务默认先 recall；有产出默认上传对应类型。",
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R10_skill_priority",
+      "rules": [
+        "Skill 优先规则"
+      ],
+      "title": "是否需要 skill 及获取路径",
+      "trigger": "复杂/长程/陌生领域或多次失败任务开工前",
+      "mode": "decision_model",
+      "state_fields": [
+        "task_description",
+        "known_skills_summary",
+        "keywords",
+        "failed_attempts"
+      ],
+      "questions": {
+        "skill_action": {
+          "type": "choice",
+          "instructions": "本任务在 skill 使用上的动作",
+          "criteria": {
+            "use_existing_local": "已有明确匹配的本地 skill，直接调用",
+            "search_local_then_use": "不确定本地是否有，先 find-skills/扫描后使用",
+            "web_research_and_build": "本地没有且联网可找到成熟方案，调研后安装/自建",
+            "no_skill_needed": "简单/纯问答，无需 skill"
+          }
+        },
+        "candidate_prefilter": {
+          "type": "noul",
+          "instructions": "候选 skill/方案是否≥5 个需要用决策模型批量预筛排序？",
+          "criteria": {
+            "true": "候选≥5，先决策模型筛选",
+            "false": "候选少或明确"
+          }
+        },
+        "need_web_skill_research": {
+          "type": "noul",
+          "instructions": "是否需要联网调研成熟方案/开源 skill？",
+          "criteria": {
+            "true": "本地无匹配且需要外部成熟方案",
+            "false": "不需联网"
+          }
+        }
+      },
+      "action_mapping": {
+        "skill_action": {
+          "use_existing_local": "加载对应SKILL.md（≤3个）并按流程",
+          "search_local_then_use": "find-skills/目录检索后加载",
+          "web_research_and_build": "搜索调研并安装或自建skill",
+          "no_skill_needed": "直接处理"
+        },
+        "candidate_prefilter": {
+          "true": "调用决策模型批量评分/排序",
+          "false": "按关键词/经验选top"
+        },
+        "need_web_skill_research": {
+          "true": "联网调研",
+          "false": "跳过"
+        }
+      },
+      "fallback": "不可用 → 复杂任务默认先查本地 skill 再决定是否联网。",
+      "precedence": "确定性硬门/清单优先；模型输出不得越过禁止项；低置信/高风险升级主代理或人工。",
+      "deterministic_gates": [
+        "复杂/长程/陌生领域/多次失败任务必须先查本地 skill 再决定是否联网补；单任务加载 ≤3 个 SKILL.md"
+      ],
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R11_search_route",
+      "rules": [
+        "Coding-Plan MCP 自动调用规则",
+        "决策模型与搜索工具主动调用"
+      ],
+      "title": "搜索/网页/仓库/代码工具路由",
+      "trigger": "任务需要联网搜索、读网页、看图片/视频或查开源仓库时",
+      "mode": "decision_model",
+      "precedence": "硬门：内置 WebSearch 在 bailian-token-plan 会话可能不支持 → 走 mcp search；禁止 curl 抓搜索引擎；公开文档用 webReader。",
+      "state_fields": [
+        "information_need",
+        "is_single_fact",
+        "known_urls",
+        "need_scriptable_json",
+        "need_browser_render",
+        "model_session_provider",
+        "candidate_count"
+      ],
+      "questions": {
+        "search_route": {
+          "type": "choice",
+          "instructions": "选择最合适的搜索/读取通道",
+          "criteria": {
+            "websearch_builtin": "单事实/快讯/中文常规搜索（非百炼模型会话）",
+            "bailian_search_pro": "百炼 Token Plan 会话内的搜索（Harness 免费额度）",
+            "bailian_web_search": "泛知识/新闻/天气轻量搜索",
+            "tavily_research": "深度多源调研（≥3子问题/对比/综述）",
+            "web_reader": "已知公开 URL 读正文",
+            "bocha": "脚本化结构化 JSON 搜索（备用；中文需 --query-file）",
+            "browser_use": "需 JS 渲染/截图/交互登录",
+            "code_interpreter": "跑代码验证（不占本机CPU/内存）",
+            "no_search": "无需联网"
+          }
+        },
+        "need_deep_research": {
+          "type": "noul",
+          "instructions": "是否需要深度多源调研（对比/综述/市场扫描）？",
+          "criteria": {
+            "true": "≥3子问题或需多源交叉证据",
+            "false": "单事实或简单查询"
+          }
+        },
+        "need_prefilter": {
+          "type": "noul",
+          "instructions": "搜索结果候选是否≥5条且需要决策模型过滤/评分？",
+          "criteria": {
+            "true": "候选≥5，先决策模型筛选",
+            "false": "候选少，直接读"
+          }
+        }
+      },
+      "action_mapping": {
+        "search_route": {
+          "websearch_builtin": "WebSearch",
+          "bailian_search_pro": "mcp bailian search_pro",
+          "bailian_web_search": "mcp bailian_web_search",
+          "tavily_research": "tvly/子代理深度调研",
+          "web_reader": "webReader/web_fetch",
+          "bocha": "bocha_search.py",
+          "browser_use": "browser-use",
+          "code_interpreter": "mcp code interpreter",
+          "no_search": "跳过"
+        },
+        "need_deep_research": {
+          "true": "走 tavily-research 并多源验证",
+          "false": "用轻量搜索"
+        },
+        "need_prefilter": {
+          "true": "结果交决策模型批量打分",
+          "false": "直接阅读top"
+        }
+      },
+      "fallback": "不可用 → 按规则矩阵确定性选择：单事实 WebSearch/百炼搜索，已知URL webReader，深度调研 tavily，脚本 bocha。",
+      "deterministic_gates": [
+        "禁止 curl 抓搜索引擎；百炼 Token Plan 会话内置 WebSearch 不支持时走 mcp search_pro；公开文档优先 webReader；中文 bocha 必须 --query-file"
+      ],
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R12_decision_meta",
+      "rules": [
+        "决策模型与搜索工具主动调用",
+        "本地编排机本地高算力禁令与云端卸载",
+        "近期高频踩坑→通用执行铁律"
+      ],
+      "title": "决策执行模式：确定性规则 / 决策模型 / 轻量LLM / 强模型 / 人",
+      "trigger": "遇到规则判断、算力/路线选择、验收分级等决策点时",
+      "mode": "meta_router",
+      "precedence": "优先确定性硬门（最快最稳）→ 决策模型（结构化低风险高频）→ 轻量LLM fallback → 强模型（高难/主观/架构）→ 人（不可逆/偏好/越闸）。",
+      "deterministic_gates": [
+        "答案可由时间窗/白名单/阈值/禁止清单直接判定 → 直接用确定性规则，不浪费决策模型",
+        "需要理由链/开放文本/证据分析/超长上下文(>268K) → 不用决策模型，走 LLM/强模型",
+        "不可逆/物理层/花钱/对外发布/用户偏好 → 人拍板",
+        "token-plan 配额耗尽时 → 轻量云端分类 fallback 或确定性规则；不得静默跳过决策"
+      ],
+      "state_fields": [
+        "decision_question",
+        "candidate_options",
+        "risk_level",
+        "is_reversible",
+        "requires_reasoning_or_evidence",
+        "estimated_cost_sensitivity",
+        "has_uncertainty"
+      ],
+      "questions": {
+        "decision_mode": {
+          "type": "choice",
+          "instructions": "该决策应走哪种执行模式",
+          "criteria": {
+            "deterministic_gate": "可由硬规则/阈值/时间窗/白名单直接判定",
+            "decision_model": "答案在固定小集合、可逆/低风险、高频重复、可文本化特征",
+            "light_llm_fallback": "决策模型不可用或需少量语义理解但不需要重量级推理/搜索",
+            "strong_model_consult": "高难架构/成本/审美/跨域取舍，需强模型小turn咨询或裁决",
+            "ask_user": "不可逆/越闸/偏好冲突/信息不足必须用户决定"
+          }
+        },
+        "risk_level": {
+          "type": "choice",
+          "instructions": "该决策的出错风险等级",
+          "criteria": {
+            "low": "可逆、低代价、可快速改正",
+            "medium": "有返工成本但可恢复",
+            "high": "高返工/跨设备/花钱/对外影响",
+            "irreversible": "不可逆/物理层/删数据/发布/安全红线"
+          }
+        },
+        "calibration_guard": {
+          "type": "noul",
+          "instructions": "该决策域是否尚未完成校准（<30条标注样本或ECE>0.15），因此决策模型结果只能作建议、低置信须升级？",
+          "criteria": {
+            "true": "未校准，只作建议/低置信升级",
+            "false": "已校准达标，可按卡阈值自动放行"
+          }
+        }
+      },
+      "action_mapping": {
+        "decision_mode": {
+          "deterministic_gate": "直接执行硬规则",
+          "decision_model": "调用 rule_decide.py 对应卡（主引擎 decision-model，失败回退 qwen3.8-flash）",
+          "light_llm_fallback": "用 qwen3.8-flash/DashScope 约束输出分类或主代理轻判",
+          "strong_model_consult": "consult-glm54 / consult-opus55 / hydrogen 小turn",
+          "ask_user": "AskUserQuestion/说明原因请用户裁决"
+        },
+        "risk_level": {
+          "low": "可自动",
+          "medium": "需主代理确认",
+          "high": "强模型+记录",
+          "irreversible": "必须用户确认+双验收"
+        },
+        "calibration_guard": {
+          "true": "仅作建议；conf<0.6 或 fallback 无置信→升级确认",
+          "false": "按卡内阈值自动执行或升级"
+        }
+      },
+      "fallback": "全部不可用 → 主代理按硬规则与保守默认（安全/省钱/可回退）执行并记录未决策项。",
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R13_task_scan",
+      "rules": [
+        "每任务上下文与硬件扫描"
+      ],
+      "title": "开工前扫描深度与写回判断",
+      "trigger": "非一句话任务开工时",
+      "mode": "decision_model",
+      "precedence": "硬门：涉及设备/服务/端口/链路/磁盘状态变化必须写回 memory 并 publish-memory。",
+      "state_fields": [
+        "task_description",
+        "involves_devices_or_services",
+        "is_trivial_qa",
+        "expected_runtime",
+        "risk_hint"
+      ],
+      "questions": {
+        "scan_depth": {
+          "type": "choice",
+          "instructions": "本任务需要做到什么程度的上下文+硬件扫描",
+          "criteria": {
+            "skip_t0": "一句话问答/纯查询，可跳过",
+            "light": "只做相关增量（1-3分钟）：memory+云端recall top1-2+相关1-2台设备/指标",
+            "full_audit": "周巡检/多设备/全量盘点才做全量普查"
+          }
+        },
+        "writeback_needed": {
+          "type": "noul",
+          "instructions": "本任务是否会改变设备/通道/服务/端口/权限/存储状态，需要写回 memory？",
+          "criteria": {
+            "true": "状态有变，需更新hardware-status等memory并publish-memory",
+            "false": "无状态变化"
+          }
+        },
+        "alert_user_needed": {
+          "type": "noul",
+          "instructions": "是否发现异常高占用/磁盘告急/离线等需先报告用户？",
+          "criteria": {
+            "true": "需先报告",
+            "false": "正常"
+          }
+        }
+      },
+      "action_mapping": {
+        "scan_depth": {
+          "skip_t0": "跳过扫描",
+          "light": "增量快照",
+          "full_audit": "全量巡检"
+        },
+        "writeback_needed": {
+          "true": "写回memory并publish-memory",
+          "false": "不写"
+        },
+        "alert_user_needed": {
+          "true": "先报告用户再继续",
+          "false": "正常执行"
+        }
+      },
+      "fallback": "不可用 → 默认：非一句话做轻量增量扫描；涉设备状态变更则写回。",
+      "deterministic_gates": [
+        "涉及设备/服务/端口/链路/磁盘状态变化必须当次写回 memory 并 publish-memory；只实测相关 1-2 台，不做全量普查"
+      ],
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R14_k40_discipline",
+      "rules": [
+        "<phone> 操作纪律"
+      ],
+      "title": "<phone> 操作类别与红线提醒",
+      "trigger": "涉及 <phone> 恢复/服务拉起/重启/红屏时",
+      "mode": "hard_gate_first + advisory",
+      "precedence": "硬门：严禁设备级重启/关机；红屏立即停手等用户按电源；只允许进程级恢复。决策模型不得授权越线操作。",
+      "deterministic_gates": [
+        "禁止 reboot/poweroff/svc power reboot/adb reboot/长按电源",
+        "红屏立即停止自动操作等用户在场",
+        "只可重启手机上的服务/守护进程"
+      ],
+      "state_fields": [
+        "issue_description",
+        "is_red_screen",
+        "service_or_process_name",
+        "evidence"
+      ],
+      "questions": {
+        "k40_action": {
+          "type": "choice",
+          "instructions": "判断当前 <phone> 处置动作类别（仅用于提醒与分流，不能覆盖硬门）",
+          "criteria": {
+            "process_level_recovery": "重启/拉起手机上的服务或守护进程（relay/supervisor/ACC等），允许",
+            "device_power_forbidden": "要求重启/关机设备的请求，禁止",
+            "red_screen_wait_user": "红屏/bootloader/fastboot 卡死，立即停止等用户按电源",
+            "uncertain_stop_report": "情况不明，停止自动操作并报告用户"
+          }
+        },
+        "user_presence_required": {
+          "type": "noul",
+          "instructions": "是否需要用户本人在场处理？",
+          "criteria": {
+            "true": "红屏/需物理按键/设备级操作",
+            "false": "纯进程级可处理"
+          }
+        }
+      },
+      "action_mapping": {
+        "k40_action": {
+          "process_level_recovery": "仅重启对应服务进程",
+          "device_power_forbidden": "拒绝并说明红线",
+          "red_screen_wait_user": "停手等待用户",
+          "uncertain_stop_report": "停止并报告"
+        },
+        "user_presence_required": {
+          "true": "等待用户本人在场",
+          "false": "可进程级处理"
+        }
+      },
+      "fallback": "不可用 → 只按硬门处理：一律不做设备级电源操作，红屏等用户。",
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R15_resource_desktop",
+      "rules": [
+        "资源与桌面巡检"
+      ],
+      "title": "资源清理、桌面检查与磁盘风险处置",
+      "trigger": "任务开工/阶段抽查/收尾复核资源与桌面时",
+      "mode": "decision_model",
+      "precedence": "硬门：只清理本任务启动的进程（按记录PID/名称）；归属不明先问；监听端口常驻服务豁免。",
+      "deterministic_gates": [
+        "只清理本任务启动的 PID/进程",
+        "归属不明进程必须先问不擅杀",
+        "常驻监听服务豁免",
+        "大产物不写C盘；C盘<20GB或<15%先报告"
+      ],
+      "state_fields": [
+        "task_started_pids",
+        "current_processes_summary",
+        "free_memory_gb",
+        "disk_free_summary",
+        "windows_opened_by_task",
+        "task_phase"
+      ],
+      "questions": {
+        "resource_action": {
+          "type": "choice",
+          "instructions": "当前资源/进程处置动作",
+          "criteria": {
+            "none": "无需清理/当前正常",
+            "cleanup_own_pids": "只清理本任务启动的PID",
+            "desktop_tidy": "关闭/最小化本任务打开窗口并截图确认",
+            "ask_before_kill_unknown": "存在归属不明高占用进程，先问用户",
+            "alert_stop": "资源异常（内存<1.5GB/CPU/磁盘告急）先报告并停止重任务"
+          }
+        },
+        "desktop_check_needed": {
+          "type": "noul",
+          "instructions": "是否需要截图抽查桌面弹窗/窗口？",
+          "criteria": {
+            "true": "长任务主要阶段/收尾需目检弹窗",
+            "false": "纯后台/短任务无需"
+          }
+        },
+        "disk_risk": {
+          "type": "score",
+          "instructions": "磁盘风险 0-3 级",
+          "criteria": [
+            "0 充足",
+            "1 观察",
+            "2 偏低需规划非系统盘",
+            "3 告急(<20GB或<15%)需先报告/清理"
+          ]
+        }
+      },
+      "action_mapping": {
+        "resource_action": {
+          "none": "继续",
+          "cleanup_own_pids": "按PID清理本任务进程",
+          "desktop_tidy": "关闭本任务窗口并截图",
+          "ask_before_kill_unknown": "询问用户后处理",
+          "alert_stop": "报告用户并停重任务"
+        },
+        "desktop_check_needed": {
+          "true": "computer-use 截图检查",
+          "false": "跳过"
+        },
+        "disk_risk": {
+          "0": "正常",
+          "1": "记录",
+          "2": "大产物放非系统盘",
+          "3": "先清理/报告"
+        }
+      },
+      "fallback": "不可用 → 默认按硬门：只清理本任务PID、收尾截图确认、磁盘不足先报告。",
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R16_review_upload",
+      "rules": [
+        "任务收尾技术复盘",
+        "共享库检索与及时上云"
+      ],
+      "title": "收尾复盘深度与上云/更新动作",
+      "trigger": "任务有实质产出准备收尾时",
+      "mode": "decision_model",
+      "precedence": "硬门：有实质产出必须技术复盘并按类型上云；skill/memory更新必须publish。",
+      "deterministic_gates": [
+        "有实质产出（代码/文档/PPT/设计/音频/视频/数据）→ 四段式复盘",
+        "任务完成当次上传所有MD产物/复盘/skill/memory",
+        "新踩坑经验评估写入skill"
+      ],
+      "state_fields": [
+        "task_outcome",
+        "has_substantive_output",
+        "is_trivial_or_small_fix",
+        "created_or_changed_files",
+        "new_lessons",
+        "affected_skills_or_memory"
+      ],
+      "questions": {
+        "review_depth": {
+          "type": "choice",
+          "instructions": "复盘深度",
+          "criteria": {
+            "skip_t0": "纯问答/小改动，可省略",
+            "brief_t1": "小任务一句话经验摘要",
+            "four_part_t2": "实质产出走四段式：技术流程/难点与坑/可迁移抽象方法/一般经验"
+          }
+        },
+        "update_skill": {
+          "type": "noul",
+          "instructions": "是否产生了值得沉淀到 skill 的新流程/参数/踩坑？",
+          "criteria": {
+            "true": "需更新或新建skill并publish-skill",
+            "false": "无新经验"
+          }
+        },
+        "upload_cloud": {
+          "type": "noul",
+          "instructions": "本次是否有产物/复盘需按规则上传？",
+          "criteria": {
+            "true": "需上云context/output/skill/memory",
+            "false": "无产物"
+          }
+        }
+      },
+      "action_mapping": {
+        "review_depth": {
+          "skip_t0": "省略复盘",
+          "brief_t1": "写1-3行经验",
+          "four_part_t2": "按四段式写复盘MD并上云"
+        },
+        "update_skill": {
+          "true": "更新/新建skill并publish-skill --with-assets",
+          "false": "跳过"
+        },
+        "upload_cloud": {
+          "true": "按产出类型全部上传",
+          "false": "跳过"
+        }
+      },
+      "fallback": "不可用 → 默认：实质产出四段式复盘并上云；新经验评估进skill。",
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R17_iron_applicability",
+      "rules": [
+        "通用经验铁律（7条）"
+      ],
+      "title": "通用经验铁律适用性自查",
+      "trigger": "任务开工/诊断/验收前",
+      "mode": "decision_model_checklist",
+      "state_fields": [
+        "task_summary",
+        "current_situation",
+        "symptoms_or_findings"
+      ],
+      "questions": {
+        "reverse_verify_needed": {
+          "type": "noul",
+          "instructions": "是否存在 A 不可达需同网段旁观者反向验证？",
+          "criteria": {
+            "true": "需要反向验证",
+            "false": "不适用"
+          }
+        },
+        "normal_state_whitelist_needed": {
+          "type": "noul",
+          "instructions": "下故障结论前是否需要排除正常态白名单？",
+          "criteria": {
+            "true": "需要先排除正常态",
+            "false": "不适用"
+          }
+        },
+        "config_source_over_status": {
+          "type": "noul",
+          "instructions": "服务状态是否应以配置源为准并重启后复验？",
+          "criteria": {
+            "true": "按配置源判定",
+            "false": "不适用"
+          }
+        },
+        "preregister_threshold_needed": {
+          "type": "noul",
+          "instructions": "调参/实验是否需先预注册达标线与回退线？",
+          "criteria": {
+            "true": "需要预注册",
+            "false": "不适用"
+          }
+        },
+        "silent_failure_hard_metric": {
+          "type": "noul",
+          "instructions": "是否需用硬指标核对静默失败（逐字/sha256/计数器）？",
+          "criteria": {
+            "true": "需要硬指标核对",
+            "false": "不适用"
+          }
+        },
+        "expensive_channel_verify_only": {
+          "type": "noul",
+          "instructions": "贵通道是否只做小turn验证/裁决？",
+          "criteria": {
+            "true": "仅做验证/裁决",
+            "false": "不适用"
+          }
+        },
+        "skill_registry_layer_needed": {
+          "type": "noul",
+          "instructions": "是否需按 skill-registry 选层（单任务≤3个SKILL）？",
+          "criteria": {
+            "true": "需选层",
+            "false": "不适用"
+          }
+        }
+      },
+      "action_mapping": {
+        "default": "所有 true 项必须在执行中落实并留证据，收尾报告说明"
+      },
+      "fallback": "不可用 → 逐条人工自查全部7条，true 项落实。",
+      "precedence": "确定性硬门/清单优先；模型输出不得越过禁止项；低置信/高风险升级主代理或人工。",
+      "deterministic_gates": [
+        "通用经验铁律为硬性准则，命中项必须在执行与收尾报告中逐条落实并留证据，不得以模型判断替代规则"
+      ],
+      "confidence_policy": "仅作适用性/风险自查或建议，不自动放行；true/命中项按硬性纪律落实并在报告中说明；未校准前低置信升级主代理确认。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R18_dual_model",
+      "rules": [
+        "双模型验收"
+      ],
+      "title": "验收分级、开工咨询与验收路由",
+      "trigger": "任务开工分级、叫不准咨询、完工验收前",
+      "mode": "hard_gate_first + decision_model",
+      "precedence": "硬门：T2/T3必须clean-context verifier；艺术设计必须氢全链路；视觉验收必用omni；PASS只认证据；未校准不得自评PASS。",
+      "deterministic_gates": [
+        "T0免走；T2实质产出必须verifier-deepseek；T3双问+双验收+用户确认",
+        "海报/封面/PPT视觉/UI风格/插画/视频美术→氢全链路；氢不可用→blocked/SKIPPED",
+        "任何截图/海报/PPT/封面/UI/视频帧验收至少一次omni或明确降级标注",
+        "新造/改模型路由/agent分工/prompt链/回退链/eval判据→先问强模型"
+      ],
+      "state_fields": [
+        "task_description",
+        "deliverable_types",
+        "is_visual_or_audio",
+        "is_art_design",
+        "reversibility",
+        "cost_or_publish_impact"
+      ],
+      "questions": {
+        "task_tier": {
+          "type": "choice",
+          "instructions": "任务分级",
+          "criteria": {
+            "T0": "一句话问答/纯查询/换算",
+            "T1": "单文件小改/低风险/可即时回滚",
+            "T2": "实质产出：代码/文档/PPT/设计/音频/视频/数据/调研报告",
+            "T3": "高风险/不可逆/对外发布/花钱/跨设备/物理层操作"
+          }
+        },
+        "consult_route": {
+          "type": "choice",
+          "instructions": "开工叫不准时咨询哪个强模型通道（无叫不准选 none）",
+          "criteria": {
+            "none": "无叫不准取舍，无需咨询",
+            "opus55": "视觉/审美/产品/高难取舍 → opus-5.5",
+            "glm54": "架构/技术选型/逻辑/成本 → GLM-5.4",
+            "hydrogen": "音频听感/视觉感知/艺术设计 → gemini-4-hydrogen（不可用降级 omni）",
+            "omni": "客观视觉/听觉感知断言 → qwen3.8-omni-flash",
+            "dual_opus_glm": "跨域/高风险双问 opus+GLM",
+            "fable_m4": "设计融合/长文方案 → fable5.2 / MiniMax-M4"
+          }
+        },
+        "verifier_route": {
+          "type": "choice",
+          "instructions": "完工验收路由",
+          "criteria": {
+            "none": "T0/极低风险免验收",
+            "verifier_deepseek": "通用 T1/T2 文本/代码/文档 clean-context 验收",
+            "verifier_multimodal": "视觉/音频/PPT/视频多模态验收",
+            "omni": "仅需 omni 客观断言辅助",
+            "deepseek_plus_multimodal": "T2/T3 含视觉/音频 → deepseek + multimodal"
+          }
+        },
+        "art_hydrogen_chain": {
+          "type": "noul",
+          "instructions": "是否属于艺术设计（海报/封面/PPT视觉/UI风格/插画/视频美术），必须走氢全链路？",
+          "criteria": {
+            "true": "必须氢出2-3方向→强模型选稿→实施→omni客观+氢复验→deepseek终验",
+            "false": "普通内容/代码/文档"
+          }
+        }
+      },
+      "action_mapping": {
+        "task_tier": {
+          "T0": "免验收",
+          "T1": "自检+可选轻验收",
+          "T2": "verifier-deepseek必验",
+          "T3": "双问+双验收+用户确认"
+        },
+        "consult_route": {
+          "none": "直接开工",
+          "opus55": "consult-opus55 小turn",
+          "glm54": "consult-glm54 小turn",
+          "hydrogen": "hydrogen_review.py",
+          "omni": "omni_review.py",
+          "dual_opus_glm": "双问并列理由交用户",
+          "fable_m4": "长文/设计融合子代理"
+        },
+        "verifier_route": {
+          "none": "记录免验",
+          "verifier_deepseek": "spawn verifier-deepseek",
+          "verifier_multimodal": "spawn verifier-multimodal",
+          "omni": "omni_review.py",
+          "deepseek_plus_multimodal": "双验收"
+        },
+        "art_hydrogen_chain": {
+          "true": "走氢全链路+设计决策回执",
+          "false": "按普通验收"
+        }
+      },
+      "fallback": "不可用 → 按硬门：T2/T3必验收；艺术必氢；视觉必omni；不确定按高一级处理。",
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R19_qwen4_route",
+      "rules": [
+        "本地 Qwen4 调度"
+      ],
+      "title": "MSI 本地 Qwen4 子代理路由与排队策略",
+      "trigger": "考虑把任务派给 MSI 本地 Qwen4 时",
+      "mode": "decision_model_advisory",
+      "precedence": "硬门：Qwen 单槽单请求；Qwen 同刻只1个；前台队列≥2 或 decode<70持续10s→cloud；后台可排队；qwen4_route.py 确定性预判优先。",
+      "deterministic_gates": [
+        "禁止两个 qwen4 子代理同时生成",
+        "qwen4-runner=机械命令/读文件；qwen4-local=分析/设计/改写/多文件",
+        "视觉/联网/上下文>90K/凭据/不可逆/终审→cloud",
+        "前台Qwen队列≥2或decode<70持续10s→cloud；后台可排队"
+      ],
+      "state_fields": [
+        "task_description",
+        "task_type",
+        "prompt_chars",
+        "intensity",
+        "is_offline_or_private",
+        "qwen_queue_len",
+        "current_decode_tok_s",
+        "is_foreground"
+      ],
+      "questions": {
+        "qwen_route": {
+          "type": "choice",
+          "instructions": "选择执行通道/子代理档位",
+          "criteria": {
+            "qwen4_runner": "机械任务：跑命令/读文件/取输出，用 qwen4-runner（窄工具）",
+            "qwen4_local": "分析/设计/改写/多文件修改，用 qwen4-local（7工具 medium）",
+            "cloud": "视觉/联网/长上下文>90K/凭据/不可逆/终审/高难推理 → 云端主代理或强模型",
+            "main_self": "轻量任务主代理直接做，避免排队"
+          }
+        },
+        "intensity": {
+          "type": "choice",
+          "instructions": "任务强度档位（传给 qwen4_route.py/监控）",
+          "criteria": {
+            "low": "低强度：短文本/单命令/简单读取",
+            "normal": "正常：常规改写/分析",
+            "high": "高强度：多文件/长文/复杂设计",
+            "background": "后台闲时任务，可长排队"
+          }
+        },
+        "queue_policy": {
+          "type": "choice",
+          "instructions": "当前应等待本机 Qwen 还是转云/升级？",
+          "criteria": {
+            "queue_wait": "后台或队列空闲，可排队等待",
+            "cloud_fallback": "前台队列≥2 或 decode<70 持续10s，转云端",
+            "escalate_main": "任务不适合 Qwen/超预算/失败2次，交主代理升级",
+            "none": "无需排队/立即执行"
+          }
+        }
+      },
+      "action_mapping": {
+        "qwen_route": {
+          "qwen4_runner": "派 qwen4-runner",
+          "qwen4_local": "派 qwen4-local",
+          "cloud": "主代理/云端处理",
+          "main_self": "主代理直接做"
+        },
+        "intensity": {
+          "low": "low",
+          "normal": "normal",
+          "high": "high",
+          "background": "background"
+        },
+        "queue_policy": {
+          "queue_wait": "排队等待",
+          "cloud_fallback": "切云端",
+          "escalate_main": "交主代理",
+          "none": "直接执行"
+        }
+      },
+      "fallback": "不可用 → 先运行 qwen4_route.py 确定性预判；无结果默认机械 runner/分析 local，超限转 cloud。",
+      "confidence_policy": "仅作适用性/风险自查或建议，不自动放行；true/命中项按硬性纪律落实并在报告中说明；未校准前低置信升级主代理确认。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R20_hunyuan_default",
+      "rules": [
+        "默认执行代理：混元子代理"
+      ],
+      "title": "混元默认代理适合度、档位与升级",
+      "trigger": "拆分实施子任务时，判断是否派 wb-hunyuan 及升级目标",
+      "mode": "hard_gate_first + decision_model",
+      "precedence": "硬门：通用实施默认混元免费池；长程编码/复杂重构/强推理/视觉/联网/凭据/不可逆/终审不派混元；中文提示词写UTF-8文件；单次CLI≤4turn/子任务≤3次。",
+      "deterministic_gates": [
+        "长程编码/多文件复杂重构/强推理/视觉判断/联网检索/凭据/不可逆/终审 → 不派混元",
+        "子代理回传必须含 STATUS+MODEL；缺 MODEL/CLI 未产出按失败，不得主模型自答冒充",
+        "单子代理大任务必须按篇/文件拆分，禁止整包堆给一个"
+      ],
+      "state_fields": [
+        "subtask_description",
+        "task_type",
+        "needs_tools",
+        "needs_vision_or_web",
+        "contains_credentials_or_irreversible",
+        "expected_output_format",
+        "estimated_size"
+      ],
+      "questions": {
+        "delegate_hunyuan": {
+          "type": "noul",
+          "instructions": "该子任务是否适合默认派给混元免费池？",
+          "criteria": {
+            "true": "文本生成/摘要/翻译/批量改写/归类/小脚本/排版数据/OCR后处理等实施类",
+            "false": "长程编码/复杂重构/强推理/视觉/联网/凭据/不可逆/终审"
+          }
+        },
+        "model_tier": {
+          "type": "choice",
+          "instructions": "混元通道档位选择（默认免费档；仅前档报错才降级）",
+          "criteria": {
+            "hy4flash-free": "默认免费档（0 credits）",
+            "hy4flash": "前档400/额度错时降级",
+            "hy4std": "再降级档（需注明）",
+            "direct_cli_fallback": "子代理起不来时主会话直接 Bash 调 codebuddy-lowmem"
+          }
+        },
+        "escalate_target": {
+          "type": "choice",
+          "instructions": "若不适合混元/连续失败/质量不达标，升级去向",
+          "criteria": {
+            "none": "无需升级",
+            "main_agent": "主代理接手（DSF）",
+            "strong_model": "权威模型（GLM5.4/opus5.5/氢/fable/m4/omni）",
+            "human": "需用户确认/拍板"
+          }
+        }
+      },
+      "action_mapping": {
+        "delegate_hunyuan": {
+          "true": "写窄任务书派 wb-hunyuan，核验 MODEL/产物",
+          "false": "按 escalate_target 升级"
+        },
+        "model_tier": {
+          "hy4flash-free": "默认",
+          "hy4flash": "降级并注明",
+          "hy4std": "降级并注明",
+          "direct_cli_fallback": "主会话直接 codebuddy-lowmem"
+        },
+        "escalate_target": {
+          "none": "正常",
+          "main_agent": "主代理接手",
+          "strong_model": "小turn咨询/强模型",
+          "human": "询问用户"
+        }
+      },
+      "fallback": "不可用 → 默认：实施类派混元；不适合则主代理/强模型；混元失败2次换法或升级。",
+      "confidence_policy": "未校准前仅作建议/预筛；低置信（conf<0.6 或 fallback 无置信）升级主代理确认或问用户；高风险/不可逆/物理层必须人/强模型确认；≥30样本 ECE≤0.15 后才可按阈值自动放行（全局政策见 registry.confidence_policy）。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R21_tripwires",
+      "rules": [
+        "近期高频踩坑→通用执行铁律（10条）"
+      ],
+      "title": "高频踩坑铁律适用性自查",
+      "trigger": "任务开工/阶段检查/收尾前",
+      "mode": "decision_model_checklist",
+      "state_fields": [
+        "task_summary",
+        "phase",
+        "current_plan",
+        "risk_hints"
+      ],
+      "questions": {
+        "runtime_verify_needed": {
+          "type": "noul",
+          "instructions": "派发子代理/闲时票/后台任务后，是否需要硬指标验证真的在跑/用了目标模型/产物落盘？",
+          "criteria": {
+            "true": "需要运行态验证",
+            "false": "不适用"
+          }
+        },
+        "no_early_stop_rule_applies": {
+          "type": "noul",
+          "instructions": "是否属于长任务/闲时票，需要未完成不收口、不空转、按账本持续推进？",
+          "criteria": {
+            "true": "适用",
+            "false": "不适用"
+          }
+        },
+        "resource_guard_needed": {
+          "type": "noul",
+          "instructions": "是否涉及高成本/受限资源（闲时票/开机/部署/越界修改），需不擅自动用？",
+          "criteria": {
+            "true": "需资源闸门",
+            "false": "不适用"
+          }
+        },
+        "root_cause_mechanism_required": {
+          "type": "noul",
+          "instructions": "是否遇到故障/返工，需要追根因+机制化+基线回退？",
+          "criteria": {
+            "true": "需要根因机制化",
+            "false": "不适用"
+          }
+        },
+        "content_truth_gate_required": {
+          "type": "noul",
+          "instructions": "是否涉及教材/古诗文/OCR/抽取/排版，需要内容真值门禁防假阴性？",
+          "criteria": {
+            "true": "需要真值门禁",
+            "false": "不适用"
+          }
+        },
+        "ocr_rule_applies": {
+          "type": "noul",
+          "instructions": "是否涉及手稿/图片OCR转录，需上下文纠错+多模型校对+存疑清单？",
+          "criteria": {
+            "true": "适用OCR规则",
+            "false": "不适用"
+          }
+        },
+        "split_agent_team_needed": {
+          "type": "noul",
+          "instructions": "是否需要拆分子任务/Agent Team分工（避免整包堆单代理）？",
+          "criteria": {
+            "true": "需要拆分分工",
+            "false": "单任务可完成"
+          }
+        },
+        "cross_session_dedupe_needed": {
+          "type": "noul",
+          "instructions": "是否需要跨会话查重/读交接包避免重复/冲突？",
+          "criteria": {
+            "true": "需要跨会话查重",
+            "false": "不适用"
+          }
+        },
+        "strict_output_format_needed": {
+          "type": "noul",
+          "instructions": "是否属于咨询/评审/验收小turn输出，需结论先行+行数上限+约定JSON？",
+          "criteria": {
+            "true": "需严格输出纪律",
+            "false": "普通回复"
+          }
+        },
+        "cost_and_alias_logging_needed": {
+          "type": "noul",
+          "instructions": "是否涉及多模型/闲时/云端，需统计token/成本并核对模型别名？",
+          "criteria": {
+            "true": "需成本/别名核对",
+            "false": "不适用"
+          }
+        }
+      },
+      "action_mapping": {
+        "default": "所有 true 项在执行与收尾报告中逐条落实/说明；未落实项不得宣称完成"
+      },
+      "fallback": "不可用 → 开工/收尾人工对照10条逐项自查。",
+      "precedence": "确定性硬门/清单优先；模型输出不得越过禁止项；低置信/高风险升级主代理或人工。",
+      "deterministic_gates": [
+        "高频踩坑 10 条为硬性纪律，命中项必须落实并在收尾报告中说明；未落实不得宣称完成"
+      ],
+      "confidence_policy": "仅作适用性/风险自查或建议，不自动放行；true/命中项按硬性纪律落实并在报告中说明；未校准前低置信升级主代理确认。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    },
+    {
+      "id": "R22_night_stagger",
+      "rules": [
+        "午夜任务错峰"
+      ],
+      "title": "午夜任务按重要性/紧急性排序与夜间错峰",
+      "trigger": "23:00-24:00 分配/预约多项夜间任务，或夜间新增任务时",
+      "mode": "hard_gate_first + deterministic",
+      "precedence": "并发≤3、00:00-01:00 启动静默、08:50 硬停、准入阈值、heavy 高算力≥01:00、启动 reclaim/结束 cleanup 是硬门；排序用确定性公式 score=I*10+U（重要性优先、紧急性次之）。",
+      "deterministic_gates": [
+        "同时运行 ZCode 会话 ≤3",
+        "23:30、23:45 各最多启动 1 个（合计≤2）",
+        "00:00-01:00 为启动静默区，不新起会话（已启动的可继续）",
+        "01:00-07:30 每 30 分钟最多放行 1 个新会话",
+        "08:50 前全部收口（09:00 自动重启）",
+        "启动前 stagger.py --admit 必须返回 0（available_mb≥600 且 zcode_procs≤72 且状态≤90s）",
+        "高算力任务（heavy:true/compute:high）最早 01:00 启动，不得占 23:30/23:45 午夜前槽",
+        "任务启动时可执行 reclaim.py --start 修剪空闲浏览器与孤儿进程工作集（只 EmptyWorkingSet，不杀；服务/ZCode 不碰）",
+        "每个任务结束必须执行 reclaim.py --cleanup-own <pids> 清理本任务进程树，避免进程积累"
+      ],
+      "state_fields": [
+        "current_time_local",
+        "task_count",
+        "max_importance",
+        "max_urgency",
+        "active_sessions_count",
+        "available_mb",
+        "zcode_procs",
+        "task_heavy",
+        "reclaim_start_done",
+        "cleanup_own_done"
+      ],
+      "questions": {
+        "start_decision": {
+          "type": "choice",
+          "instructions": "当前是否允许启动新的夜间任务会话？",
+          "criteria": {
+            "start_now": "在允许槽位（23:30-23:45 或 01:00-08:50）、heavy 任务 start>=01:00 且 --admit 返回 GO",
+            "wait_next_slot": "资源/时段/heavy 限制不满足，等待下一个 30 分钟槽位并复查 --admit",
+            "defer_daytime": "无法在 08:50 前完成或容量已满，顺延 09:05 后或拆分"
+          }
+        }
+      },
+      "action_mapping": {
+        "start_decision": {
+          "start_now": "按排程启动，开工先运行 reclaim.py --start 并在账本记录本任务 PID，结束时 reclaim.py --cleanup-own 清理",
+          "wait_next_slot": "等待下一个槽位（00:00-01:00 禁止新起），复查 --admit",
+          "defer_daytime": "标记 deferred，排到 09:05 后或拆分为 ≤120min 段"
+        },
+        "end_cleanup": "每个任务结束必须执行 reclaim.py --cleanup-own <pids> 并复核残留"
+      },
+      "fallback": "主引擎不可用→直接执行确定性规则：python <home>/bin/nightstagger/stagger.py 排程与 --admit 退出码（0=GO,2=WAIT）。",
+      "confidence_policy": "本卡以硬门+确定性排程为准，决策模型仅可作建议，不作为放行依据。",
+      "log_fields": [
+        "ts",
+        "card",
+        "engine",
+        "model",
+        "answers",
+        "latency_ms",
+        "input_tokens",
+        "error"
+      ]
+    }
+  ]
+}

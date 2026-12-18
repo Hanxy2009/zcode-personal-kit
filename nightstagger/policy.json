@@ -1,0 +1,74 @@
+{
+  "profile": "WU-8GB-4C",
+  "description": "WU 午夜任务错峰策略：重要性优先、紧急性次之；23:30 前不启动、00:00-01:00 启动静默、并发≤3、08:50 硬停",
+  "max_concurrent_sessions": 3,
+  "max_starts_per_slot": 1,
+  "pre_midnight_max_starts": 2,
+  "pre_midnight_grid": [
+    "23:30",
+    "23:45"
+  ],
+  "quiet_start_window": [
+    "00:00",
+    "01:00"
+  ],
+  "post_midnight_grid_start": "01:00",
+  "post_midnight_grid_end": "07:30",
+  "post_midnight_step_min": 30,
+  "hard_stop": "08:50",
+  "max_task_min": 240,
+  "admission": {
+    "min_available_mb": 600,
+    "max_zcode_procs": 72,
+    "max_status_age_sec": 90,
+    "status_file": "<home>\\bin\\zguard\\state\\status.json"
+  },
+  "score": {
+    "importance_weight": 10,
+    "urgency_weight": 1
+  },
+  "heavy_earliest_start": "01:00",
+  "reclaim": {
+    "browser_idle_min": 5,
+    "browser_names": [
+      "chrome.exe",
+      "msedge.exe",
+      "firefox.exe",
+      "brave.exe",
+      "opera.exe",
+      "vivaldi.exe"
+    ],
+    "orphan_names": [
+      "node.exe",
+      "python.exe",
+      "pythonw.exe",
+      "bash.exe",
+      "sh.exe",
+      "cmd.exe",
+      "powershell.exe",
+      "pwsh.exe",
+      "rg.exe",
+      "esbuild.exe"
+    ],
+    "orphan_min_age_min": 15,
+    "exclude_names": [
+      "system",
+      "registry",
+      "memory compression",
+      "secure system",
+      "idle",
+      "csrss.exe",
+      "wininit.exe",
+      "winlogon.exe",
+      "services.exe",
+      "lsass.exe",
+      "smss.exe",
+      "dwm.exe",
+      "audiodg.exe",
+      "fontdrvhost.exe",
+      "msmpeng.exe",
+      "zcode.exe",
+      "zcode-runtime-host.exe"
+    ]
+  }
+}
