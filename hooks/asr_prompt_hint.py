@@ -23,7 +23,7 @@ MAX_HINTS = 6
 # 词表缺失时的最小兜底（仅最高频专名）
 FALLBACK = {
     "entries": [
-        {"canonical": "<nas-device>", "variants": ["<nas-variant>", "万客云", "<nas-variant>", "<nas-variant>", "<nas-variant>"], "confidence": "high", "category": "专名/设备"},
+        {"canonical": "<nas-device>", "variants": ["<nas-variant>", "<nas-variant-2>", "<nas-variant>", "<nas-variant>", "<nas-variant>"], "confidence": "high", "category": "专名/设备"},
         {"canonical": "<local-llm>", "variants": ["千文四", "千文字"], "confidence": "high", "category": "专名/模型"},
         {"canonical": "闲时任务", "variants": ["显示任务", "现实任务", "显示人物", "现实人物"],
          "confidence": "medium", "category": "功能/ZCode",

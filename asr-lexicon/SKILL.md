@@ -41,7 +41,7 @@ description: 用户语音输入(ASR)同音词联想表与自动纠偏——当�
 
 | 规范词 | 常见误识别 | 处理 |
 |---|---|---|
-| <nas-device> | 万客云、<nas-variant>、<nas-variant>、<nas-variant>、<nas-variant> | 高置信，直接按<nas-device>理解 |
+| <nas-device> | <nas-variant-2>、<nas-variant>、<nas-variant>、<nas-variant>、<nas-variant> | 高置信，直接按<nas-device>理解 |
 | <local-llm> / <local-llm> | 千文四、千文字、千文 | 高置信/中置信（看模型语境） |
 | GLM | grm、GRl5.3、GRl | 高置信（模型/版本语境） |
 | omni（qwen3.8-omni-flash） | onmi、ommi、ommiflash | 高置信 |
@@ -77,14 +77,14 @@ description: 用户语音输入(ASR)同音词联想表与自动纠偏——当�
 2. 回归测试（必须）：
    - `python ...\asr_scan.py "在设置里把千文四模型分配给本地千文字"` → 应命中千文四/千文字 → <local-llm>，不应重复提示“千文”；
    - 负例：`python ...\asr_scan.py "实时显示任务进展，解码速度"` → 0 命中；
-   - hook 手测：`echo '{"prompt":"全面读取万客云的开发上下文"}' | python <home>\.zcode\hooks\asr_prompt_hint.py` → 输出含 `万客云 → <nas-device>`；
+   - hook 手测：`echo '{"prompt":"全面读取<nas-variant-2>的开发上下文"}' | python <home>\.zcode\hooks\asr_prompt_hint.py` → 输出含 `<nas-variant-2> → <nas-device>`；
    - 无命中输入必须零输出、exit 0；纯 ASCII 缩写 CRI 不得命中 `TRANSCRIPT` 内的子串。
 3. 周巡检/会话挖掘时（`session-context-mining`）把新 ASR 错词回填本表；每次更新后同步<nas-device>：`<cloud-cli> publish-skill asr-homophone-lexicon --domain media-voice --with-assets`。
 
 ## 验收清单（P0）
 
 - [ ] hook 已登记到 `config.json` 的 `UserPromptSubmit`，`hooks.enabled=true`；手测 1 条命中 + 1 条无命中均通过；
-- [ ] 高置信样例（万客云、<nas-variant>、千文四、grm、onmi、百练、talescale）全部命中且提示正确；
+- [ ] 高置信样例（<nas-variant-2>、<nas-variant>、千文四、grm、onmi、百练、talescale）全部命中且提示正确；
 - [ ] 上下文门控：`实时显示任务进展` 零命中；`计费接轨` 不映射接管；`组卷网（不是出卷网）` 不误改；
 - [ ] 词表 JSON 可解析、MD 与 JSON 条目数一致；AGENTS.md 已备份并含新小节；
 - [ ] 全流程无额外模型调用，单次 hook < 200ms；异常静默 exit 0。
